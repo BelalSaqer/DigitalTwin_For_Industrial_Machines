@@ -1,5 +1,13 @@
 {
   "projects": {
     "default": "digital-twin-showcase-belals"
+  },
+  "targets": {
+    "digital-twin-showcase-belals": {
+      "hosting": {
+        "app": ["digital-twin-showcase"],
+        "legacy": ["digital-twin-showcase-belals"]
+      }
+    }
   }
 }

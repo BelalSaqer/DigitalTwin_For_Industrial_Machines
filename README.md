@@ -8,7 +8,7 @@
 > project was documented in a co-authored academic research paper, 
 > published on Zenodo: https://doi.org/10.5281/zenodo.22540659
 >
-> [Project Showcase](https://digital-twin-showcase-belals.web.app/) — screenshots (not a live demo)
+> [Project Showcase](https://digital-twin-showcase.web.app/) — screenshots (not a live demo)
 ---
 
 # Predictive Digital Twin for Industrial Machines
