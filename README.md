@@ -6,7 +6,7 @@
 > AI/MQTT backend to the live mobile/web UI. The AI pipeline, Webots 
 > simulation, and backend infrastructure were built by teammates. The 
 > project was documented in a co-authored academic research paper, 
-> published on Zenodo: https://doi.org/10.5281/zenodo.22540660
+> published on Zenodo: https://doi.org/10.5281/zenodo.22540659
 >
 > [Project Showcase](https://digital-twin-showcase-belals.web.app/) — screenshots (not a live demo)
 ---
