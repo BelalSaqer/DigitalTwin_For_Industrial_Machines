@@ -289,6 +289,18 @@
 
   .credit a { color: var(--text); }
 
+  .credit-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  /* Inline-block, so the link's underline stops at the words. */
+  .credit .arrow {
+    display: inline-block;
+    margin-left: 0.3em;
+  }
+
   @media (max-width: 760px) {
     .section, .section.reverse {
       grid-template-columns: 1fr;
@@ -299,6 +311,7 @@
     }
     .hero { padding: 64px 28px 48px; display: block; }
     .hero-frame { display: none; }
+    .credit-links { align-items: flex-start; gap: 8px; }
     .section { padding: 56px 0; gap: 36px; }
   }
 </style>
@@ -458,7 +471,10 @@
 
     <div class="credit">
       <span>Built by a team of 5 · Misr University for Science and Technology<br>My part: the Flutter dashboard's state layer, live MQTT telemetry, Firebase and role-based access.</span>
-      <span><a href="https://github.com/BelalSaqer/DigitalTwin_For_Industrial_Machines">View full source on GitHub →</a></span>
+      <span class="credit-links">
+        <a href="https://github.com/BelalSaqer/DigitalTwin_For_Industrial_Machines">View full source on GitHub<span class="arrow" aria-hidden="true">→</span></a>
+        <a href="https://doi.org/10.5281/zenodo.22540659" target="_blank" rel="noopener">Read the paper (DOI)<span class="arrow" aria-hidden="true">→</span></a>
+      </span>
     </div>
   </footer>
 </div>
