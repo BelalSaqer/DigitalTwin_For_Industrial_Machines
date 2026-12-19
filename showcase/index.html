@@ -1,13 +1,72 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digital Twin for Industrial Machines — Project Showcase</title>
+<meta name="description" content="A real-time factory monitoring app that pairs live sensor telemetry with an edge AI pipeline — predicting when a machine will fail before it does, and explaining exactly why.">
+<script>
+/* Language and direction before first paint: ?lang= for this visit, then the saved choice, then the browser's. */
+(function () {
+  function store(use) { try { return use(); } catch (e) { return null; } }
+  function known(v) { return v === 'ar' || v === 'en' ? v : null; }
+  var VISIT = 'showcase.visit-lang', SAVED = 'showcase.lang';
+  var asked = known(new URLSearchParams(location.search).get('lang'));
+  if (asked) store(function () { sessionStorage.setItem(VISIT, asked); });
+  var lang = asked
+    || known(store(function () { return sessionStorage.getItem(VISIT); }))
+    || known(store(function () { return localStorage.getItem(SAVED); }))
+    || (/^ar(-|$)/i.test((navigator.languages || [])[0] || navigator.language || '') ? 'ar' : 'en');
+  function apply(l) {
+    document.documentElement.lang = l;
+    document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  }
+  apply(lang);
+  window.showcaseLang = {
+    start: lang,
+    apply: apply,
+    save: function (l) {
+      store(function () { localStorage.setItem(SAVED, l); });
+      store(function () { sessionStorage.removeItem(VISIT); });
+      /* Otherwise a reload would bring the address's language back. */
+      var url = new URL(location.href);
+      if (url.searchParams.has('lang')) {
+        url.searchParams.delete('lang');
+        history.replaceState(null, '', url);
+      }
+    }
+  };
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  /* Downloaded only when the page shows Arabic letters. */
+  @font-face {
+    font-family: 'IBM Plex Sans Arabic';
+    font-weight: 400;
+    font-display: swap;
+    src: url(fonts/ibm-plex-sans-arabic-400.woff2) format('woff2');
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC;
+  }
+
+  @font-face {
+    font-family: 'IBM Plex Sans Arabic';
+    font-weight: 500;
+    font-display: swap;
+    src: url(fonts/ibm-plex-sans-arabic-500.woff2) format('woff2');
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC;
+  }
+
+  @font-face {
+    font-family: 'IBM Plex Sans Arabic';
+    font-weight: 600;
+    font-display: swap;
+    src: url(fonts/ibm-plex-sans-arabic-600.woff2) format('woff2');
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC;
+  }
+
   :root {
     --bg: #0a0c10;
     --panel: #12151c;
@@ -29,13 +88,13 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: 'Inter', -apple-system, sans-serif;
+    font-family: 'Inter', 'IBM Plex Sans Arabic', -apple-system, sans-serif;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3 {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif;
     margin: 0;
     letter-spacing: -0.01em;
     line-height: 1.2;
@@ -50,6 +109,38 @@
     margin: 0 auto;
     padding: 0 28px;
   }
+
+  /* ---------- Language switch ---------- */
+
+  /* Sits over the hero's top padding, so it takes no height of its own. */
+  .site-header {
+    position: absolute;
+    inset: 10px 0 auto;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .lang-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    /* Lines the icon up with the content's edge. */
+    margin-inline-end: -13px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: color 0.15s ease;
+  }
+
+  .lang-btn:hover { color: var(--accent); }
+  .lang-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
   /* ---------- Hero ---------- */
 
@@ -69,7 +160,7 @@
     content: "";
     position: absolute;
     top: 0;
-    right: max(-160px, calc(50% - 50vw + 16px));
+    inset-inline-end: max(-160px, calc(50% - 50vw + 16px));
     width: min(460px, calc(100vw - 32px));
     height: min(460px, calc(100vw - 32px));
     background: radial-gradient(circle, rgba(79,142,247,0.18), transparent 70%);
@@ -111,14 +202,14 @@
 
   .stat {
     margin-top: 44px;
-    margin-right: 44px;
+    margin-inline-end: 44px;
     min-width: 140px;
     max-width: 180px;
   }
 
   .stat b {
     display: block;
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif;
     font-size: 26px;
     color: #fff;
     font-weight: 600;
@@ -142,7 +233,8 @@
     font-size: 14px;
     font-weight: 500;
     padding: 11px 20px;
-    margin: 0 12px 12px 0;
+    margin-block: 0 12px;
+    margin-inline: 0 12px;
     border-radius: 8px;
     border: 1px solid var(--panel-line);
     color: var(--text);
@@ -163,8 +255,8 @@
     margin-top: 36px;
     font-size: 13.5px;
     color: var(--muted);
-    border-left: 2px solid var(--accent-dim);
-    padding-left: 14px;
+    border-inline-start: 2px solid var(--accent-dim);
+    padding-inline-start: 14px;
     max-width: 540px;
   }
 
@@ -213,7 +305,8 @@
   .tag {
     font-size: 12px;
     padding: 5px 11px;
-    margin: 0 8px 8px 0;
+    margin-block: 0 8px;
+    margin-inline: 0 8px;
     border-radius: 6px;
     background: var(--panel);
     border: 1px solid var(--panel-line);
@@ -298,7 +391,17 @@
   /* Inline-block, so the link's underline stops at the words. */
   .credit .arrow {
     display: inline-block;
-    margin-left: 0.3em;
+    margin-inline-start: 0.3em;
+  }
+
+  [dir="rtl"] .credit .arrow { transform: scaleX(-1); }
+
+  /* ---------- Arabic type ---------- */
+
+  [dir="rtl"] body { line-height: 1.75; }
+  [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 {
+    letter-spacing: 0;
+    line-height: 1.4;
   }
 
   @media (max-width: 760px) {
@@ -318,28 +421,34 @@
 </head>
 <body>
 
+<header class="wrap site-header">
+  <button type="button" class="lang-btn" id="lang-btn" aria-label="Switch to Arabic" title="Switch to Arabic">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"></path></svg>
+  </button>
+</header>
+
 <div class="wrap hero">
   <div class="hero-text">
-  <div class="kicker">Project showcase — screenshots, not a live demo</div>
-  <h1>Digital Twin for Industrial Machines</h1>
-  <p class="lede">
+  <div class="kicker" data-i18n="kicker">Project showcase — screenshots, not a live demo</div>
+  <h1 data-i18n="h1">Digital Twin for Industrial Machines</h1>
+  <p class="lede" data-i18n="lede">
     A real-time factory monitoring app that pairs live sensor telemetry with an
     edge AI pipeline — predicting when a machine will fail before it does, and
     explaining exactly why.
   </p>
 
   <div class="stat-row">
-    <div class="stat"><b>97.2%</b><span>AI model accuracy</span></div>
-    <div class="stat"><b>96%</b><span>on-device model size reduction</span></div>
-    <div class="stat"><b>5</b><span>engineers on the team</span></div>
+    <div class="stat"><b><bdi dir="ltr">91.7–97.2%</bdi></b><span data-i18n="stat1">AI model accuracy across 5 scenarios, synthetic data</span></div>
+    <div class="stat"><b><bdi dir="ltr">96%</bdi></b><span data-i18n="stat2">on-device model size reduction</span></div>
+    <div class="stat"><b>5</b><span data-i18n="stat3">engineers on the team</span></div>
   </div>
 
   <div class="links">
-    <a class="primary" href="https://github.com/BelalSaqer/DigitalTwin_For_Industrial_Machines">Source code</a>
-    <a href="https://doi.org/10.5281/zenodo.22540659">Published paper (DOI)</a>
+    <a class="primary" href="https://github.com/BelalSaqer/DigitalTwin_For_Industrial_Machines" data-i18n="code">Source code</a>
+    <a href="https://doi.org/10.5281/zenodo.22540659" data-i18n="preprint">Preprint (DOI)</a>
   </div>
 
-  <p class="notice">
+  <p class="notice" data-i18n="notice">
     This page shows screenshots from the running app. The system depends on a
     local sensor simulation and AI pipeline that aren't reachable from a public
     URL, so this is a walkthrough rather than a link you can click into.
@@ -354,9 +463,9 @@
 
   <div class="section">
     <div class="text-col">
-      <div class="label">Factory overview</div>
-      <h2>One screen, the whole factory's health</h2>
-      <p>
+      <div class="label" data-i18n="s1Label">Factory overview</div>
+      <h2 data-i18n="s1Title">One screen, the whole factory's health</h2>
+      <p data-i18n="s1Text">
         The dashboard rolls ten machines up into a single OEE score, flags the
         highest-risk equipment by name, and charts performance across the day —
         so a floor manager knows where to look before walking the floor.
@@ -364,84 +473,84 @@
       <div class="tag-row">
         <span class="tag">Flutter</span>
         <span class="tag">Firebase Firestore</span>
-        <span class="tag">Real-time dashboard</span>
+        <span class="tag" data-i18n="tagDash">Real-time dashboard</span>
       </div>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/01-dashboard.jpeg" alt="Factory overview dashboard showing OEE score, top-risk machines, and a performance chart"></div>
+      <div class="device"><img src="images/01-dashboard.jpeg" data-i18n-alt="alt1" alt="Factory overview dashboard showing OEE score, top-risk machines, and a performance chart"></div>
     </div>
   </div>
 
   <div class="section reverse">
     <div class="text-col">
-      <div class="label">Predictive maintenance</div>
-      <h2>Not just "it will fail" — which sensor, and why</h2>
-      <p>
+      <div class="label" data-i18n="s2Label">Predictive maintenance</div>
+      <h2 data-i18n="s2Title">Not just "it will fail" — which sensor, and why</h2>
+      <p data-i18n="s2Text">
         This CNC machine's remaining useful life has dropped to 9 cycles. The
         chart underneath isn't decoration — it's SHAP output, ranking the exact
         sensors (Ps30, Nc, NRc, Nf) driving that prediction, pulled live over MQTT.
       </p>
       <div class="tag-row">
-        <span class="tag">LSTM model</span>
-        <span class="tag">SHAP explainability</span>
-        <span class="tag">MQTT telemetry</span>
+        <span class="tag" data-i18n="tagLstm">LSTM model</span>
+        <span class="tag" data-i18n="tagShap">SHAP explainability</span>
+        <span class="tag" data-i18n="tagMqtt">MQTT telemetry</span>
       </div>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/02-cnc-critical.jpeg" alt="CNC machine detail view showing critical remaining useful life and a SHAP root-cause chart"></div>
+      <div class="device"><img src="images/02-cnc-critical.jpeg" data-i18n-alt="alt2" alt="CNC machine detail view showing critical remaining useful life and a SHAP root-cause chart"></div>
     </div>
   </div>
 
   <div class="section">
     <div class="text-col">
-      <div class="label">Same screen, healthy state</div>
-      <h2>The model isn't always sounding an alarm</h2>
-      <p>
+      <div class="label" data-i18n="s3Label">Same screen, healthy state</div>
+      <h2 data-i18n="s3Title">The model isn't always sounding an alarm</h2>
+      <p data-i18n="s3Text">
         The same machine view minutes earlier — remaining useful life at 125
         cycles, health at 100%. The risk chart still runs continuously; it just
         has nothing urgent to report yet.
       </p>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/03-cnc-healthy.jpeg" alt="Same CNC machine view while healthy, with a low-risk SHAP chart"></div>
+      <div class="device"><img src="images/03-cnc-healthy.jpeg" data-i18n-alt="alt3" alt="Same CNC machine view while healthy, with a low-risk SHAP chart"></div>
     </div>
   </div>
 
   <div class="section reverse">
     <div class="text-col">
-      <div class="label">Fleet management</div>
-      <h2>Ten machines, four kinds of equipment</h2>
-      <p>
+      <div class="label" data-i18n="s4Label">Fleet management</div>
+      <h2 data-i18n="s4Title">Ten machines, four kinds of equipment</h2>
+      <p data-i18n="s4Text">
         CNC lathes, robotic arms, and full assembly lines sit side by side,
         each carrying its own live status — running, under maintenance, or
         faulted — so nothing gets lost in a single flat list.
       </p>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/04-machines-grid.jpeg" alt="Grid of machines including a robotic arm and an assembly line, each with a live status badge"></div>
+      <div class="device"><img src="images/04-machines-grid.jpeg" data-i18n-alt="alt4" alt="Grid of machines including a robotic arm and an assembly line, each with a live status badge"></div>
     </div>
   </div>
 
   <div class="section">
     <div class="text-col">
-      <div class="label">Alerts</div>
-      <h2>Every critical event, traceable to a machine</h2>
-      <p>
+      <div class="label" data-i18n="s5Label">Alerts</div>
+      <h2 data-i18n="s5Title">Every critical event, traceable to a machine</h2>
+      <p data-i18n="s5Text">
         Sixteen active alerts, fourteen of them critical. Each one links
         straight back to the machine that raised it — an operator never has
         to guess which alert belongs to which line.
       </p>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/05-alerts.jpeg" alt="Alerts screen listing critical remaining-useful-life warnings and fault reports"></div>
+      <div class="device"><img src="images/05-alerts.jpeg" data-i18n-alt="alt5" alt="Alerts screen listing critical remaining-useful-life warnings and fault reports"></div>
     </div>
   </div>
 
   <div class="section reverse">
     <div class="text-col">
-      <div class="label">Admin</div>
-      <h2>The backend, made visible</h2>
-      <p>
+      <div class="label" data-i18n="s6Label">Admin</div>
+      <h2 data-i18n="s6Title">The backend, made visible</h2>
+      <p data-i18n="s6Text">
         A system-status panel confirms Firebase Auth, Firestore, Storage, and
         the MQTT telemetry stream are all actually connected — not assumed to
         be working, checked.
@@ -449,11 +558,11 @@
       <div class="tag-row">
         <span class="tag">Firebase Auth</span>
         <span class="tag">Cloud Storage</span>
-        <span class="tag">Role-based access</span>
+        <span class="tag" data-i18n="tagRole">Role-based access</span>
       </div>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/06-system-status.jpeg" alt="Admin system status panel confirming Firebase and MQTT connections"></div>
+      <div class="device"><img src="images/06-system-status.jpeg" data-i18n-alt="alt6" alt="Admin system status panel confirming Firebase and MQTT connections"></div>
     </div>
   </div>
 
@@ -461,23 +570,113 @@
 
 <div class="wrap">
   <footer>
-    <h3>Under the hood</h3>
+    <h3 data-i18n="stack">Under the hood</h3>
     <div class="stack-grid">
-      <div><b>Mobile app</b><span>Flutter, Provider</span></div>
-      <div><b>Backend</b><span>FastAPI (Python), Firebase</span></div>
-      <div><b>Streaming</b><span>MQTT</span></div>
-      <div><b>AI pipeline</b><span>LSTM, SHAP, TensorFlow Lite</span></div>
+      <div><b data-i18n="stApp">Mobile app</b><span>Flutter, Provider</span></div>
+      <div><b data-i18n="stBack">Backend</b><span>FastAPI (Python), Firebase</span></div>
+      <div><b data-i18n="stStream">Streaming</b><span>MQTT</span></div>
+      <div><b data-i18n="stAi">AI pipeline</b><span>LSTM, SHAP, TensorFlow Lite</span></div>
     </div>
 
     <div class="credit">
-      <span>Built by a team of 5 · Misr University for Science and Technology<br>My part: the Flutter dashboard's state layer, live MQTT telemetry, Firebase and role-based access.</span>
+      <span data-i18n="credit">Built by a team of 5 · Misr University for Science and Technology<br>My part: the Flutter dashboard's state layer, live MQTT telemetry, Firebase and role-based access.</span>
       <span class="credit-links">
-        <a href="https://github.com/BelalSaqer/DigitalTwin_For_Industrial_Machines" target="_blank" rel="noopener">View full source on GitHub<span class="arrow" aria-hidden="true">↗</span></a>
-        <a href="https://doi.org/10.5281/zenodo.22540659" target="_blank" rel="noopener">Read the paper (DOI)<span class="arrow" aria-hidden="true">↗</span></a>
+        <a href="https://github.com/BelalSaqer/DigitalTwin_For_Industrial_Machines" target="_blank" rel="noopener"><span data-i18n="source">View full source on GitHub</span><span class="arrow" aria-hidden="true">↗</span></a>
+        <a href="https://doi.org/10.5281/zenodo.22540659" target="_blank" rel="noopener"><span data-i18n="paper">Read the paper (DOI)</span><span class="arrow" aria-hidden="true">↗</span></a>
       </span>
     </div>
   </footer>
 </div>
+
+<script>
+(function () {
+  /* English lives in the page itself; only Arabic is kept here. */
+  var ar = {
+    title: 'التوأم الرقمي للآلات الصناعية — عرض المشروع',
+    description: 'تطبيق لمراقبة المصنع لحظيًّا، يجمع بين قراءات المستشعرات الحية ومنظومة ذكاء اصطناعي تعمل على الجهاز الطرفي (Edge AI)، فيتنبأ بتعطل الآلة قبل حدوثه ويشرح السبب بدقة.',
+    langBtn: 'التبديل إلى الإنجليزية',
+    kicker: 'عرض المشروع — لقطات شاشة، وليس نسخة تجريبية حية',
+    h1: 'التوأم الرقمي للآلات الصناعية',
+    lede: 'تطبيق لمراقبة المصنع لحظيًّا، يجمع بين قراءات المستشعرات الحية ومنظومة ذكاء اصطناعي تعمل على الجهاز الطرفي (Edge AI)، فيتنبأ بتعطل الآلة قبل حدوثه ويشرح السبب بدقة.',
+    stat1: 'دقة نموذج الذكاء الاصطناعي في 5 سيناريوهات، على بيانات اصطناعية',
+    stat2: 'تقليص حجم النموذج على الجهاز',
+    stat3: 'مهندسين في الفريق',
+    code: 'الكود المصدري',
+    preprint: 'ورقة بحثية أولية (DOI)',
+    notice: 'تعرض هذه الصفحة لقطات من التطبيق أثناء تشغيله. يعتمد النظام على محاكاة محلية للمستشعرات ومنظومة ذكاء اصطناعي لا يمكن الوصول إليهما من رابط عام، لذا فهذه جولة مصوّرة وليست رابطًا يمكنك تجربته.',
+    s1Label: 'نظرة عامة على المصنع',
+    s1Title: 'شاشة واحدة لحالة المصنع كله',
+    s1Text: 'تجمع لوحة المتابعة عشر آلات في مؤشر OEE واحد، وتذكر أكثر المعدات عرضة للخطر بالاسم، وترسم الأداء على مدار اليوم، فيعرف مدير المصنع أين ينظر قبل أن ينزل إلى أرض المصنع.',
+    s2Label: 'الصيانة التنبؤية',
+    s2Title: 'لا يكتفي بـ«ستتعطل»، بل يحدد المستشعر والسبب',
+    s2Text: 'انخفض العمر التشغيلي المتبقي لآلة CNC هذه إلى 9 دورات. الرسم البياني أسفله ليس للزينة، بل هو ناتج SHAP الذي يرتّب المستشعرات التي تقود هذا التنبؤ (<bdi dir="ltr">Ps30, Nc, NRc, Nf</bdi>)، وتصل بياناته مباشرة عبر MQTT.',
+    s3Label: 'الشاشة نفسها في الحالة السليمة',
+    s3Title: 'النموذج لا يطلق الإنذار دائمًا',
+    s3Text: 'شاشة الآلة نفسها قبل ذلك بدقائق: العمر التشغيلي المتبقي 125 دورة، ومؤشر الصحة <bdi dir="ltr">100%</bdi>. يظل رسم المخاطر يعمل باستمرار، لكن ليس لديه ما يستدعي التنبيه بعد.',
+    s4Label: 'إدارة الآلات',
+    s4Title: 'عشر آلات وأربعة أنواع من المعدات',
+    s4Text: 'مخارط CNC وأذرع روبوتية وخطوط تجميع كاملة جنبًا إلى جنب، لكل منها حالتها الحية: تعمل، أو تحت الصيانة، أو بها عطل، فلا يضيع شيء في قائمة واحدة طويلة.',
+    s5Label: 'التنبيهات',
+    s5Title: 'كل حدث حرج مرتبط بآلته',
+    s5Text: '16 تنبيهًا نشطًا، منها 14 حرجًا. يقود كل تنبيه مباشرة إلى الآلة التي أطلقته، فلا يضطر المشغّل أبدًا إلى تخمين الخط الذي يخصه التنبيه.',
+    s6Label: 'الإدارة',
+    s6Title: 'الواجهة الخلفية أمام عينيك',
+    s6Text: 'تؤكد لوحة حالة النظام أن Firebase Auth وFirestore وStorage وتدفق بيانات MQTT متصلة فعلًا؛ ليس افتراضًا، بل بعد التحقق.',
+    tagDash: 'لوحة متابعة لحظية',
+    tagLstm: 'نموذج LSTM',
+    tagShap: 'تفسير SHAP',
+    tagMqtt: 'بيانات MQTT اللحظية',
+    tagRole: 'صلاحيات حسب الدور',
+    stack: 'التقنيات المستخدمة',
+    stApp: 'تطبيق الهاتف',
+    stBack: 'الواجهة الخلفية',
+    stStream: 'نقل البيانات',
+    stAi: 'منظومة الذكاء الاصطناعي',
+    credit: 'من تنفيذ فريق من 5 أفراد · جامعة مصر للعلوم والتكنولوجيا<br>دوري: طبقة الحالة في لوحة المتابعة المبنية بـ Flutter، وبيانات MQTT اللحظية، وFirebase، والصلاحيات حسب الدور.',
+    source: 'الكود المصدري الكامل على GitHub',
+    paper: 'اقرأ الورقة البحثية (DOI)',
+    alt1: 'لوحة النظرة العامة على المصنع وفيها مؤشر OEE وأكثر الآلات عرضة للخطر ورسم بياني للأداء',
+    alt2: 'شاشة تفاصيل آلة CNC وفيها عمر تشغيلي متبقٍّ حرج ورسم SHAP للمستشعرات المسببة',
+    alt3: 'شاشة آلة CNC نفسها في حالتها السليمة، مع رسم SHAP منخفض المخاطر',
+    alt4: 'شبكة من الآلات، منها ذراع روبوتية وخط تجميع، ولكل منها شارة بحالتها الحية',
+    alt5: 'شاشة التنبيهات وفيها تحذيرات حرجة من العمر التشغيلي المتبقي وبلاغات أعطال',
+    alt6: 'لوحة حالة النظام للمسؤول، تؤكد اتصال Firebase وMQTT'
+  };
+
+  var button = document.getElementById('lang-btn');
+  var description = document.querySelector('meta[name="description"]');
+  var entries = [];
+
+  function entry(key, get, set) { entries.push({ ar: ar[key], en: get(), set: set }); }
+  function attr(key, el, name) {
+    entry(key, function () { return el.getAttribute(name); }, function (v) { el.setAttribute(name, v); });
+  }
+
+  entry('title', function () { return document.title; }, function (v) { document.title = v; });
+  attr('description', description, 'content');
+  attr('langBtn', button, 'aria-label');
+  attr('langBtn', button, 'title');
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    entry(el.dataset.i18n, function () { return el.innerHTML; }, function (v) { el.innerHTML = v; });
+  });
+  document.querySelectorAll('[data-i18n-alt]').forEach(function (el) {
+    attr(el.dataset.i18nAlt, el, 'alt');
+  });
+
+  var lang = 'en';
+  function show(next) {
+    lang = next;
+    window.showcaseLang.apply(lang);
+    entries.forEach(function (e) { e.set(e[lang]); });
+  }
+
+  if (window.showcaseLang.start === 'ar') show('ar');
+  button.addEventListener('click', function () {
+    show(lang === 'ar' ? 'en' : 'ar');
+    window.showcaseLang.save(lang);
+  });
+})();
+</script>
 
 </body>
 </html>
