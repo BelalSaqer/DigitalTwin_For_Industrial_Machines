@@ -120,7 +120,6 @@ class AppState extends ChangeNotifier {
 
   // ── Timers + service refs ──────────────────────────────────────────────────
   Timer? _statusSweepTimer;
-  Timer? _simulator;
   Timer? _presentationHeartbeatTimer;
   SharedPreferences? _prefs;
   FirebaseSyncService? _firebase;
@@ -170,15 +169,12 @@ class AppState extends ChangeNotifier {
         Timer.periodic(const Duration(seconds: 20), (_) => refresh());
   }
 
-  void _startSimulator() {}
-
   /// Thin wrapper so extension methods in part files can trigger UI rebuilds
   /// without violating the @protected annotation on [notifyListeners].
   void _notify() => notifyListeners();
 
   @override
   void dispose() {
-    _simulator?.cancel();
     _statusSweepTimer?.cancel();
     _presentationHeartbeatTimer?.cancel();
     _machineSubscription?.cancel();

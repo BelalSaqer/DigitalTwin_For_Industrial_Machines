@@ -511,7 +511,7 @@ class _SystemStatusPanel extends StatelessWidget {
             // the dashboard owns that subscription. Be honest: report
             // configuration intent, not live socket state.
             okText: 'Configured. Dashboard subscribes on open.',
-            offText: 'Demo simulator running — no broker connection.',
+            offText: 'Inactive — sign in to connect.',
           ),
         ],
       ),

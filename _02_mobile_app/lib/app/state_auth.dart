@@ -21,77 +21,53 @@ extension AppStateAuth on AppState {
   }
 
   Future<String?> login({required String email, required String password}) async {
+    // Only Firebase can check a password, so there is no sign-in without it.
+    final service = _firebase;
+    if (!_firebaseEnabled || service == null) {
+      return "Sign-in isn't available because the app couldn't connect to "
+          'Firebase. Check your connection and restart the app.';
+    }
+
     final normalizedEmail = email.trim().toLowerCase();
     _authBusy = true;
     _notify();
 
     try {
-      if (_firebaseEnabled && _firebase != null) {
-        final uid = await _firebase!.signIn(normalizedEmail, password);
+      final uid = await service.signIn(normalizedEmail, password);
 
-        final profile = await _firebase!.loadOrCreateProfile(
-          uid: uid,
-          email: normalizedEmail,
-          displayName: _firebase!.currentAuthUser?.displayName,
-        );
+      final profile = await service.loadOrCreateProfile(
+        uid: uid,
+        email: normalizedEmail,
+        displayName: service.currentAuthUser?.displayName,
+      );
 
-        if (!profile.isActive) {
-          await _firebase!.signOut();
-          return 'This account has been disabled. Contact your administrator.';
-        }
-
-        _currentUser = profile;
-        final existingIndex = _users
-            .indexWhere((u) => u.id == profile.id || u.email == profile.email);
-        if (existingIndex >= 0) {
-          final next = List<AppUser>.from(_users);
-          next[existingIndex] = profile;
-          _users = next;
-        } else {
-          _users = [..._users, profile];
-        }
-
-        _firebaseStatus =
-            'Signed in as ${profile.email} (${roleLabel(profile.role)})';
-      } else {
-        final localUser = _users.firstWhereOrNull(
-          (user) => user.email.toLowerCase() == normalizedEmail,
-        );
-        if (localUser != null) {
-          _currentUser = localUser.copyWith(lastLoginAt: DateTime.now());
-        } else {
-          final role = resolveSeedRole(normalizedEmail);
-          _currentUser = AppUser(
-            id: 'demo-${DateTime.now().millisecondsSinceEpoch}',
-            name: normalizedEmail.split('@').first,
-            email: normalizedEmail,
-            role: role,
-            assignedArea: '',
-            isActive: true,
-            createdAt: DateTime.now(),
-            updatedAt: DateTime.now(),
-            lastLoginAt: DateTime.now(),
-            createdBy: 'demo-mode',
-          );
-          _users = [..._users, _currentUser];
-        }
-        _firebaseStatus =
-            'Demo sign-in (${roleLabel(_currentUser.role)}). Firebase will activate once real options are wired in.';
+      if (!profile.isActive) {
+        await service.signOut();
+        return 'This account has been disabled. Contact your administrator.';
       }
+
+      _currentUser = profile;
+      final existingIndex = _users
+          .indexWhere((u) => u.id == profile.id || u.email == profile.email);
+      if (existingIndex >= 0) {
+        final next = List<AppUser>.from(_users);
+        next[existingIndex] = profile;
+        _users = next;
+      } else {
+        _users = [..._users, profile];
+      }
+
+      _firebaseStatus =
+          'Signed in as ${profile.email} (${roleLabel(profile.role)})';
 
       _isLoggedIn = true;
       _currentTab = AppTab.dashboard;
-      if (_firebaseEnabled) {
-        _simulator?.cancel();
-        // Rebind Firestore streams now that the user is authenticated.
-        // The streams started in _initialize() were rejected by Firestore
-        // security rules (no auth at that point) and are effectively dead.
-        // Rebinding here ensures machines and users load immediately after
-        // login without requiring an app restart.
-        _bindRemoteStreams();
-      } else {
-        _startSimulator();
-      }
+      // Rebind Firestore streams now that the user is authenticated.
+      // The streams started in _initialize() were rejected by Firestore
+      // security rules (no auth at that point) and are effectively dead.
+      // Rebinding here ensures machines and users load immediately after
+      // login without requiring an app restart.
+      _bindRemoteStreams();
       await _persistCachedState();
       return null;
     } on FirebaseAuthException catch (error) {
@@ -153,7 +129,6 @@ extension AppStateAuth on AppState {
     _isLoggedIn = false;
     _selectedMachineId = null;
     _currentTab = AppTab.dashboard;
-    _simulator?.cancel();
     if (_firebaseEnabled && _firebase != null) {
       _firebase!.signOut().catchError((_) {});
     }
