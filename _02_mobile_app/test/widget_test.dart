@@ -1,18 +1,33 @@
+import 'package:DigitalTwin/app/app.dart';
+import 'package:DigitalTwin/app/state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-
-import 'package:final_project/app/app.dart';
-import 'package:final_project/app/state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('app boots to login screen', (WidgetTester tester) async {
+  testWidgets('app boots to the login screen when Firebase is unavailable',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final app = AppState();
+    addTearDown(app.dispose);
+
     await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => AppState(),
+      ChangeNotifierProvider<AppState>.value(
+        value: app,
         child: const DigitalTwinApp(),
       ),
     );
+    // Firebase has no platform here; its failure arrives in real time.
+    await tester.runAsync(() async {
+      for (var i = 0; app.isBootstrapping && i < 50; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    await tester.pump();
 
-    expect(find.textContaining('Factory'), findsOneWidget);
+    expect(app.isBootstrapping, isFalse);
+    expect(app.firebaseEnabled, isFalse);
+    expect(find.text('Smart Factory Control'), findsOneWidget);
+    expect(find.text('Enter Factory'), findsOneWidget);
   });
 }
