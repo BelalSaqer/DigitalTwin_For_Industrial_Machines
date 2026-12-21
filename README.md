@@ -5,10 +5,17 @@
 > Firebase integration, and role-based access control, connecting the 
 > AI/MQTT backend to the live mobile/web UI. The AI pipeline, Webots 
 > simulation, and backend infrastructure were built by teammates. The 
-> project was documented in a co-authored academic research paper, 
-> published on Zenodo: https://doi.org/10.5281/zenodo.22540659
+> project was documented in a co-authored preprint on Zenodo: 
+> https://doi.org/10.5281/zenodo.22540659
 >
 > [Project Showcase](https://digital-twin-showcase.web.app/) — screenshots (not a live demo)
+>
+> **Post-graduation improvements:** The graded project is preserved at the tag
+> [`graduation-submission`](https://github.com/BelalSaqer/DigitalTwin_For_Industrial_Machines/tree/graduation-submission),
+> exactly as the team submitted it. Later changes to the Flutter app
+> (`_02_mobile_app`) and the showcase page are my own work after graduation and
+> were not part of the graded project.
+
 ---
 
 # Predictive Digital Twin for Industrial Machines
