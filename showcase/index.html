@@ -22,9 +22,27 @@
     document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
   }
   apply(lang);
+  /* The page's text is English until the script at the end translates it. In
+     Arabic it stays hidden until it is translated and its fonts are in, so
+     nothing moves or flashes. After 2 seconds it shows regardless. */
+  function reveal() { document.documentElement.classList.remove('preparing'); }
+  if (lang === 'ar') {
+    document.documentElement.classList.add('preparing');
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(reveal, 2000); });
+    [400, 500, 600].forEach(function (weight) {
+      var link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'font';
+      link.type = 'font/woff2';
+      link.crossOrigin = 'anonymous';
+      link.href = 'fonts/ibm-plex-sans-arabic-' + weight + '.woff2';
+      document.head.appendChild(link);
+    });
+  }
   window.showcaseLang = {
     start: lang,
     apply: apply,
+    reveal: reveal,
     save: function (l) {
       store(function () { localStorage.setItem(SAVED, l); });
       store(function () { sessionStorage.removeItem(VISIT); });
@@ -82,6 +100,7 @@
   * { box-sizing: border-box; }
 
   html { scroll-behavior: smooth; }
+  html.preparing body { visibility: hidden; }
 
   body {
     margin: 0;
@@ -683,7 +702,12 @@
     entries.forEach(function (e) { e.set(e[lang]); });
   }
 
-  if (window.showcaseLang.start === 'ar') show('ar');
+  if (window.showcaseLang.start === 'ar') {
+    show('ar');
+    Promise.all([400, 500, 600].map(function (weight) {
+      return document.fonts.load(weight + ' 1em "IBM Plex Sans Arabic"', 'ع');
+    })).then(window.showcaseLang.reveal, window.showcaseLang.reveal);
+  }
   button.addEventListener('click', function () {
     show(lang === 'ar' ? 'en' : 'ar');
     window.showcaseLang.save(lang);
