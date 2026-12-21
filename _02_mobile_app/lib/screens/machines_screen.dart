@@ -137,6 +137,13 @@ class _MachineListScreenState extends State<MachineListScreen> {
                   onTap: () =>
                       setState(() => filter = MachineStatus.fault),
                 ),
+                _DtFilterChip(
+                  label: 'No data',
+                  active: filter == MachineStatus.offline,
+                  color: DTTokens.statusOffline,
+                  onTap: () =>
+                      setState(() => filter = MachineStatus.offline),
+                ),
               ],
             ),
           ),
@@ -518,8 +525,8 @@ String statusText(MachineStatus status, [bool arabic = false]) =>
       MachineStatus.running => 'Running',
       MachineStatus.maintenance => 'Under Maintenance',
       MachineStatus.fault => 'Fault',
-      MachineStatus.stopped => 'Offline',
-      MachineStatus.offline => 'Offline',
+      MachineStatus.stopped => 'No data',
+      MachineStatus.offline => 'No data',
     };
 
 /// Kept for compatibility with old call sites.

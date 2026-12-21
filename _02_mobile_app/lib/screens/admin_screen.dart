@@ -508,10 +508,10 @@ class _SystemStatusPanel extends StatelessWidget {
             label: 'MQTT telemetry stream',
             ok: app.firebaseEnabled,
             // We don't expose MQTT connection state on AppState publicly;
-            // the dashboard owns that subscription. Be honest: report
+            // the connection opens with the dashboard. Be honest: report
             // configuration intent, not live socket state.
             okText: 'Configured. Dashboard subscribes on open.',
-            offText: 'Demo simulator running — no broker connection.',
+            offText: 'Inactive — sign in to connect.',
           ),
         ],
       ),

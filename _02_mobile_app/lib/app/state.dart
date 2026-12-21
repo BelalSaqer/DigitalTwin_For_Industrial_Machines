@@ -15,6 +15,7 @@ import '../models/machine.dart';
 import '../models/machine_report.dart';
 import '../services/firebase_sync_service.dart';
 import '../services/machine_status_resolver.dart';
+import '../services/mqtt_service.dart';
 import '../services/storage_service.dart';
 import '../theme/dt_colors.dart';
 
@@ -111,6 +112,15 @@ class AppState extends ChangeNotifier {
   final Map<String, EngineTelemetryPayload> _latestPayloadByMachine = {};
   final Map<String, DateTime> _lastSeenByMachine = {};
 
+  // ── Telemetry connection ───────────────────────────────────────────────────
+  final MqttService _mqtt;
+  StreamSubscription<EngineTelemetryPayload>? _telemetrySubscription;
+  Future<void>? _telemetryConnecting;
+  int _telemetrySession = 0;
+
+  String _telemetryConnection = 'Connecting…';
+  String get telemetryConnection => _telemetryConnection;
+
   // ── Status transition tracker ──────────────────────────────────────────────
   final Map<String, MachineStatus> _lastResolvedStatus = {};
 
@@ -120,8 +130,6 @@ class AppState extends ChangeNotifier {
 
   // ── Timers + service refs ──────────────────────────────────────────────────
   Timer? _statusSweepTimer;
-  Timer? _simulator;
-  Timer? _presentationHeartbeatTimer;
   SharedPreferences? _prefs;
   FirebaseSyncService? _firebase;
   StreamSubscription<List<Machine>>? _machineSubscription;
@@ -132,7 +140,7 @@ class AppState extends ChangeNotifier {
   bool _firestoreLoaded = false;
 
   // ── Constructor ────────────────────────────────────────────────────────────
-  AppState() {
+  AppState({MqttService? mqtt}) : _mqtt = mqtt ?? MqttService() {
     _machines = buildSeedMachines();
     _users = buildSeedUsers();
     _currentUser = _users.first;
@@ -144,33 +152,7 @@ class AppState extends ChangeNotifier {
 
     _initialize();
     _startStatusSweep();
-    _startPresentationHeartbeat();
   }
-
-  // Keeps the first 4 machines in a "Running" state for presentation purposes
-  // by refreshing their last-seen timestamp every 20 seconds — well within the
-  // 30-second live-telemetry window used by MachineStatusResolver.
-  // Remove or disable this method once live MQTT data is streaming.
-  static const int _presentationRunningCount = 4;
-
-  void _startPresentationHeartbeat() {
-    void refresh() {
-      final now = DateTime.now();
-      final ids = _machines
-          .take(_presentationRunningCount)
-          .map((m) => m.id);
-      for (final id in ids) {
-        _lastSeenByMachine[id] = now;
-      }
-      _notify();
-    }
-
-    refresh();
-    _presentationHeartbeatTimer =
-        Timer.periodic(const Duration(seconds: 20), (_) => refresh());
-  }
-
-  void _startSimulator() {}
 
   /// Thin wrapper so extension methods in part files can trigger UI rebuilds
   /// without violating the @protected annotation on [notifyListeners].
@@ -178,11 +160,11 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
-    _simulator?.cancel();
     _statusSweepTimer?.cancel();
-    _presentationHeartbeatTimer?.cancel();
     _machineSubscription?.cancel();
     _userSubscription?.cancel();
+    _telemetrySubscription?.cancel();
+    _mqtt.dispose();
     super.dispose();
   }
 }

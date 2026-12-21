@@ -459,9 +459,9 @@ class _HeaderCard extends StatelessWidget {
       case MachineStatus.fault:
         return 'FAULT';
       case MachineStatus.stopped:
-        return 'OFFLINE';
+        return 'NO DATA';
       case MachineStatus.offline:
-        return 'OFFLINE';
+        return 'NO DATA';
     }
   }
 

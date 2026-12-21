@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -7,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../app/state.dart';
 import '../models/engine_telemetry_payload.dart';
 import '../models/machine.dart';
-import '../services/mqtt_service.dart';
 import '../theme/dt_colors.dart';
 import '../theme/dt_tokens.dart';
 import '../theme/dt_widgets.dart';
@@ -15,8 +12,8 @@ import '../widgets/machine_image.dart';
 import 'machine_detail_screen.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Top-level controller — owns the MQTT subscription. Logic untouched
-// from the previous version; only the rendering layer was rebuilt.
+// Top-level controller — asks AppState to connect to telemetry. The connection
+// itself lives in AppState, so it survives switching tabs.
 // ─────────────────────────────────────────────────────────────────────────────
 
 class DashboardScreen extends StatefulWidget {
@@ -27,38 +24,14 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  final MqttService _mqtt = MqttService();
-  StreamSubscription<EngineTelemetryPayload>? _sub;
   final Map<int, EngineTelemetryPayload> _latestByEngine = {};
   final Map<int, DateTime> _lastSeenByEngine = {};
-  String _connectionState = 'Connecting…';
 
   @override
   void initState() {
     super.initState();
-    _sub = _mqtt.telemetryStream.listen((payload) {
-      if (!mounted) return;
-      // Mirror the payload into AppState so other screens (notably the
-      // dedicated machine detail page) can render the same realtime
-      // values without owning a parallel MQTT subscription.
-      // Riverpod providers handle fine-grained updates automatically.
-      // ignore: use_build_context_synchronously
-      context.read<AppState>().ingestTelemetry(payload);
-    });
-    _mqtt.connect().then((_) {
-      if (!mounted) return;
-      setState(() {
-        _connectionState =
-            _mqtt.isConnected ? 'Awaiting telemetry' : 'Disconnected';
-      });
-    });
-  }
-
-  @override
-  void dispose() {
-    _sub?.cancel();
-    _mqtt.dispose();
-    super.dispose();
+    // Also retries after a failed or dropped connection.
+    context.read<AppState>().connectTelemetry();
   }
 
   int _engineId(Machine m, List<Machine> list) {
@@ -72,7 +45,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     // Note: machine click now navigates via Navigator.push to the dedicated
     // MachineDetailScreen. The old inline detail branch was removed.
     return _FactoryHomeView(
-      connectionState: _connectionState,
+      connectionState: app.telemetryConnection,
       latestByEngine: _latestByEngine,
       lastSeenByEngine: _lastSeenByEngine,
       engineIdForMachine: (m) => _engineId(m, app.machines),
@@ -1229,7 +1202,7 @@ Color _statusColor(MachineStatus status) => switch (status) {
       MachineStatus.running => DTTokens.statusHealthy,
       MachineStatus.maintenance => DTTokens.statusWarning,
       MachineStatus.fault => DTTokens.statusCritical,
-      // Phase 3.6: legacy `stopped` enum value renders as Offline so
+      // Phase 3.6: legacy `stopped` enum value renders as No data so
       // the word "Stopped" never appears in the UI.
       MachineStatus.stopped => DTTokens.statusOffline,
       MachineStatus.offline => DTTokens.statusOffline,
@@ -1239,8 +1212,8 @@ String _statusLabel(MachineStatus status) => switch (status) {
       MachineStatus.running => 'RUNNING',
       MachineStatus.maintenance => 'UNDER MAINTENANCE',
       MachineStatus.fault => 'FAULT',
-      MachineStatus.stopped => 'OFFLINE',
-      MachineStatus.offline => 'OFFLINE',
+      MachineStatus.stopped => 'NO DATA',
+      MachineStatus.offline => 'NO DATA',
     };
 
 Color statusColor(MachineStatus status) => _statusColor(status);
@@ -1250,8 +1223,8 @@ String statusText(MachineStatus status, [bool arabic = false]) =>
       MachineStatus.running => 'Running',
       MachineStatus.maintenance => 'Under Maintenance',
       MachineStatus.fault => 'Fault',
-      MachineStatus.stopped => 'Offline',
-      MachineStatus.offline => 'Offline',
+      MachineStatus.stopped => 'No data',
+      MachineStatus.offline => 'No data',
     };
 
 // ─────────────────────────────────────────────────────────────────────────────
