@@ -15,6 +15,7 @@ import '../models/machine.dart';
 import '../models/machine_report.dart';
 import '../services/firebase_sync_service.dart';
 import '../services/machine_status_resolver.dart';
+import '../services/mqtt_service.dart';
 import '../services/storage_service.dart';
 import '../theme/dt_colors.dart';
 
@@ -111,6 +112,15 @@ class AppState extends ChangeNotifier {
   final Map<String, EngineTelemetryPayload> _latestPayloadByMachine = {};
   final Map<String, DateTime> _lastSeenByMachine = {};
 
+  // ── Telemetry connection ───────────────────────────────────────────────────
+  final MqttService _mqtt;
+  StreamSubscription<EngineTelemetryPayload>? _telemetrySubscription;
+  Future<void>? _telemetryConnecting;
+  int _telemetrySession = 0;
+
+  String _telemetryConnection = 'Connecting…';
+  String get telemetryConnection => _telemetryConnection;
+
   // ── Status transition tracker ──────────────────────────────────────────────
   final Map<String, MachineStatus> _lastResolvedStatus = {};
 
@@ -130,7 +140,7 @@ class AppState extends ChangeNotifier {
   bool _firestoreLoaded = false;
 
   // ── Constructor ────────────────────────────────────────────────────────────
-  AppState() {
+  AppState({MqttService? mqtt}) : _mqtt = mqtt ?? MqttService() {
     _machines = buildSeedMachines();
     _users = buildSeedUsers();
     _currentUser = _users.first;
@@ -153,6 +163,8 @@ class AppState extends ChangeNotifier {
     _statusSweepTimer?.cancel();
     _machineSubscription?.cancel();
     _userSubscription?.cancel();
+    _telemetrySubscription?.cancel();
+    _mqtt.dispose();
     super.dispose();
   }
 }

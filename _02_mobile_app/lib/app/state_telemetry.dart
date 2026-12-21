@@ -29,6 +29,42 @@ extension AppStateTelemetry on AppState {
     );
   }
 
+  /// Connects to the broker, or does nothing if already connected. The
+  /// connection belongs to the session, not to a screen, so data keeps
+  /// arriving on every tab until [disconnectTelemetry] at sign-out.
+  Future<void> connectTelemetry() {
+    if (_mqtt.isConnected) return Future<void>.value();
+    _telemetrySubscription ??= _mqtt.telemetryStream.listen(ingestTelemetry);
+    return _telemetryConnecting ??= _openTelemetry()
+        .whenComplete(() => _telemetryConnecting = null);
+  }
+
+  Future<void> _openTelemetry() async {
+    _telemetryConnection = 'Connecting…';
+    int session;
+    do {
+      session = _telemetrySession;
+      await _mqtt.connect();
+      // Go again if the user signed out and back in while this was connecting.
+    } while (session != _telemetrySession && _telemetrySubscription != null);
+
+    if (_telemetrySubscription == null) {
+      // Signed out while connecting.
+      await _mqtt.disconnect();
+      return;
+    }
+    _telemetryConnection =
+        _mqtt.isConnected ? 'Awaiting telemetry' : 'Disconnected';
+    _notify();
+  }
+
+  void disconnectTelemetry() {
+    _telemetrySession++;
+    _telemetrySubscription?.cancel();
+    _telemetrySubscription = null;
+    _mqtt.disconnect();
+  }
+
   void ingestTelemetry(EngineTelemetryPayload payload) {
     String? machineId = payload.machineId;
     if (machineId != null) {

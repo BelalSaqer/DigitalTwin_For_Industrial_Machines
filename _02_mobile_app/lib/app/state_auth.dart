@@ -129,6 +129,7 @@ extension AppStateAuth on AppState {
     _isLoggedIn = false;
     _selectedMachineId = null;
     _currentTab = AppTab.dashboard;
+    disconnectTelemetry();
     if (_firebaseEnabled && _firebase != null) {
       _firebase!.signOut().catchError((_) {});
     }
