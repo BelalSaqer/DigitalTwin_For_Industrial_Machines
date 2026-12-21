@@ -15,6 +15,11 @@
       "public": "legacy",
       "redirects": [
         {
+          "source": "/",
+          "destination": "https://digital-twin-showcase.web.app/",
+          "type": 301
+        },
+        {
           "source": "/:path*",
           "destination": "https://digital-twin-showcase.web.app/:path",
           "type": 301

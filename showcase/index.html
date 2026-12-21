@@ -22,9 +22,27 @@
     document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
   }
   apply(lang);
+  /* The page's text is English until the script at the end translates it. In
+     Arabic it stays hidden until it is translated and its fonts are in, so
+     nothing moves or flashes. After 2 seconds it shows regardless. */
+  function reveal() { document.documentElement.classList.remove('preparing'); }
+  if (lang === 'ar') {
+    document.documentElement.classList.add('preparing');
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(reveal, 2000); });
+    [400, 500, 600].forEach(function (weight) {
+      var link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'font';
+      link.type = 'font/woff2';
+      link.crossOrigin = 'anonymous';
+      link.href = 'fonts/ibm-plex-sans-arabic-' + weight + '.woff2';
+      document.head.appendChild(link);
+    });
+  }
   window.showcaseLang = {
     start: lang,
     apply: apply,
+    reveal: reveal,
     save: function (l) {
       store(function () { localStorage.setItem(SAVED, l); });
       store(function () { sessionStorage.removeItem(VISIT); });
@@ -38,6 +56,8 @@
   };
 })();
 </script>
+<!-- No icon: stops the browser asking for a missing favicon.ico. -->
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -75,14 +95,12 @@
     --muted: #8b93a3;
     --accent: #4f8ef7;
     --accent-dim: #2a3f63;
-    --critical: #f0533d;
-    --warning: #dba33c;
-    --good: #35b378;
   }
 
   * { box-sizing: border-box; }
 
   html { scroll-behavior: smooth; }
+  html.preparing body { visibility: hidden; }
 
   body {
     margin: 0;
@@ -338,6 +356,7 @@
 
   .device img {
     width: 100%;
+    height: auto;
     display: block;
     border-radius: 20px;
   }
@@ -467,7 +486,7 @@
   </p>
   </div>
   <div class="hero-frame">
-    <div class="device"><img src="images/01-dashboard.jpeg" alt=""></div>
+    <div class="device"><img src="images/01-dashboard.jpeg" width="580" height="1280" alt=""></div>
   </div>
 </div>
 </div>
@@ -490,7 +509,7 @@
       </div>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/01-dashboard.jpeg" data-i18n-alt="alt1" alt="Factory overview dashboard showing OEE score, top-risk machines, and a performance chart"></div>
+      <div class="device"><img src="images/01-dashboard.jpeg" width="580" height="1280" data-i18n-alt="alt1" alt="Factory overview dashboard showing OEE score, top-risk machines, and a performance chart"></div>
     </div>
   </div>
 
@@ -510,7 +529,7 @@
       </div>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/02-cnc-critical.jpeg" data-i18n-alt="alt2" alt="CNC machine detail view showing critical remaining useful life and a SHAP root-cause chart"></div>
+      <div class="device"><img src="images/02-cnc-critical.jpeg" width="590" height="1280" loading="lazy" data-i18n-alt="alt2" alt="CNC machine detail view showing critical remaining useful life and a SHAP root-cause chart"></div>
     </div>
   </div>
 
@@ -525,7 +544,7 @@
       </p>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/03-cnc-healthy.jpeg" data-i18n-alt="alt3" alt="Same CNC machine view while healthy, with a low-risk SHAP chart"></div>
+      <div class="device"><img src="images/03-cnc-healthy.jpeg" width="590" height="1280" loading="lazy" data-i18n-alt="alt3" alt="Same CNC machine view while healthy, with a low-risk SHAP chart"></div>
     </div>
   </div>
 
@@ -540,7 +559,7 @@
       </p>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/04-machines-grid.jpeg" data-i18n-alt="alt4" alt="Grid of machines including a robotic arm and an assembly line, each with a live status badge"></div>
+      <div class="device"><img src="images/04-machines-grid.jpeg" width="590" height="1280" loading="lazy" data-i18n-alt="alt4" alt="Grid of machines including a robotic arm and an assembly line, each with a live status badge"></div>
     </div>
   </div>
 
@@ -555,7 +574,7 @@
       </p>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/05-alerts.jpeg" data-i18n-alt="alt5" alt="Alerts screen listing critical remaining-useful-life warnings and fault reports"></div>
+      <div class="device"><img src="images/05-alerts.jpeg" width="590" height="1280" loading="lazy" data-i18n-alt="alt5" alt="Alerts screen listing critical remaining-useful-life warnings and fault reports"></div>
     </div>
   </div>
 
@@ -575,7 +594,7 @@
       </div>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/06-system-status.jpeg" data-i18n-alt="alt6" alt="Admin system status panel confirming Firebase and MQTT connections"></div>
+      <div class="device"><img src="images/06-system-status.jpeg" width="590" height="1280" loading="lazy" data-i18n-alt="alt6" alt="Admin system status panel confirming Firebase and MQTT connections"></div>
     </div>
   </div>
 
@@ -683,7 +702,12 @@
     entries.forEach(function (e) { e.set(e[lang]); });
   }
 
-  if (window.showcaseLang.start === 'ar') show('ar');
+  if (window.showcaseLang.start === 'ar') {
+    show('ar');
+    Promise.all([400, 500, 600].map(function (weight) {
+      return document.fonts.load(weight + ' 1em "IBM Plex Sans Arabic"', 'ع');
+    })).then(window.showcaseLang.reveal, window.showcaseLang.reveal);
+  }
   button.addEventListener('click', function () {
     show(lang === 'ar' ? 'en' : 'ar');
     window.showcaseLang.save(lang);
