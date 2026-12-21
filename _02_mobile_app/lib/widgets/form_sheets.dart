@@ -95,7 +95,7 @@ Future<void> showMachineFormSheet(BuildContext context, {Machine? machine}) {
                         // Phase 3.6: hide "stopped" from the UI; the
                         // resolver derives status automatically from
                         // telemetry + reports, and the dashboard maps
-                        // any legacy stopped value to Offline.
+                        // any legacy stopped value to No data.
                         .where((s) => s != MachineStatus.stopped)
                         .map(
                           (status) => DropdownMenuItem(
@@ -928,8 +928,8 @@ String _machineStatusText(MachineStatus status) => switch (status) {
       MachineStatus.running => 'Running',
       MachineStatus.maintenance => 'Under Maintenance',
       MachineStatus.fault => 'Fault',
-      MachineStatus.stopped => 'Offline',
-      MachineStatus.offline => 'Offline',
+      MachineStatus.stopped => 'No data',
+      MachineStatus.offline => 'No data',
     };
 
 /// Bottom sheet to file or edit a machine report.

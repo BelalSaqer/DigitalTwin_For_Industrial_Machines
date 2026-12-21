@@ -11,9 +11,10 @@ const Duration kLiveTelemetryWindow = Duration(seconds: 30);
 /// machine detail to keep the displayed status consistent.
 ///
 /// Rule:
-///   - has live telemetry          → running
-///   - no live telemetry, no report → fault
-///   - no live telemetry, has report → maintenance
+///   - live telemetry that reports a fault → fault
+///   - any other live telemetry            → running
+///   - no live telemetry, has report       → maintenance
+///   - no live telemetry, no report        → offline, shown as "No data"
 ///
 /// "Has live telemetry" means the most recent payload arrived within
 /// [kLiveTelemetryWindow]. A machine that has never received
@@ -21,25 +22,37 @@ const Duration kLiveTelemetryWindow = Duration(seconds: 30);
 class MachineStatusResolver {
   const MachineStatusResolver._();
 
+  /// Whether the `status` text of a telemetry message reports a fault.
+  static bool isFaultHint(String? statusHint) => const {
+        'fault',
+        'broken',
+        'down',
+        'emergency',
+      }.contains(statusHint?.toLowerCase());
+
   /// Compute the automatic status for a machine.
   ///
   /// [lastSeen] — when the most recent telemetry payload arrived for
   /// this machine, or `null` if it has never received any.
   /// [hasReport] — whether the machine has at least one open report
   /// in the reports collection.
+  /// [reportedFault] — whether that latest payload reported a fault.
   /// [now] — overridable for testing; defaults to `DateTime.now()`.
   static MachineStatus resolve({
     required DateTime? lastSeen,
     required bool hasReport,
+    bool reportedFault = false,
     DateTime? now,
   }) {
     final t = now ?? DateTime.now();
     final live = lastSeen != null &&
         t.difference(lastSeen) <= kLiveTelemetryWindow;
 
-    if (live) return MachineStatus.running;
+    if (live) {
+      return reportedFault ? MachineStatus.fault : MachineStatus.running;
+    }
     if (hasReport) return MachineStatus.maintenance;
-    return MachineStatus.fault;
+    return MachineStatus.offline;
   }
 
   /// Human-friendly status label used in UI badges and history events.
@@ -54,11 +67,11 @@ class MachineStatusResolver {
       case MachineStatus.stopped:
         // Phase 3.6: "Stopped" is no longer a user-facing label.
         // The resolver never *produces* MachineStatus.stopped, but
-        // map it to "Offline" defensively in case a legacy value
+        // map it to "No data" defensively in case a legacy value
         // reaches this helper.
-        return 'Offline';
+        return 'No data';
       case MachineStatus.offline:
-        return 'Offline';
+        return 'No data';
     }
   }
 }

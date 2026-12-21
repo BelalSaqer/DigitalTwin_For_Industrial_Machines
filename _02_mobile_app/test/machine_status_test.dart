@@ -5,10 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final now = DateTime(2026, 1, 1, 12);
 
-  MachineStatus resolve({Duration? age, bool hasReport = false}) =>
+  MachineStatus resolve({
+    Duration? age,
+    bool hasReport = false,
+    bool reportedFault = false,
+  }) =>
       MachineStatusResolver.resolve(
         lastSeen: age == null ? null : now.subtract(age),
         hasReport: hasReport,
+        reportedFault: reportedFault,
         now: now,
       );
 
@@ -22,5 +27,21 @@ void main() {
     expect(resolve(hasReport: true), MachineStatus.maintenance);
     expect(resolve(age: const Duration(seconds: 31), hasReport: true),
         MachineStatus.maintenance);
+  });
+
+  test('old or missing data without a report means no data, not a fault', () {
+    expect(resolve(), MachineStatus.offline);
+    expect(resolve(age: const Duration(seconds: 31)), MachineStatus.offline);
+    expect(resolve(age: const Duration(seconds: 31), reportedFault: true),
+        MachineStatus.offline);
+    expect(MachineStatusResolver.label(MachineStatus.offline), 'No data');
+  });
+
+  test('live data that reports a fault means fault', () {
+    expect(resolve(age: Duration.zero, reportedFault: true),
+        MachineStatus.fault);
+    expect(MachineStatusResolver.isFaultHint('Fault'), isTrue);
+    expect(MachineStatusResolver.isFaultHint('warning'), isFalse);
+    expect(MachineStatusResolver.isFaultHint(null), isFalse);
   });
 }

@@ -24,6 +24,8 @@ extension AppStateTelemetry on AppState {
     return MachineStatusResolver.resolve(
       lastSeen: _lastSeenByMachine[machineId],
       hasReport: _reports.any((r) => r.machineId == machineId),
+      reportedFault: MachineStatusResolver.isFaultHint(
+          _latestPayloadByMachine[machineId]?.statusHint),
     );
   }
 
@@ -117,8 +119,7 @@ extension AppStateTelemetry on AppState {
       clear('power');
     }
 
-    if (statusHint == 'fault' || statusHint == 'broken' ||
-        statusHint == 'down' || statusHint == 'emergency') {
+    if (MachineStatusResolver.isFaultHint(statusHint)) {
       fire('status', 'Machine fault reported',
           'Telemetry reports status="$statusHint".');
     } else if (statusHint.isNotEmpty) {
@@ -164,7 +165,12 @@ extension AppStateTelemetry on AppState {
           icon = Icons.build_circle_rounded;
           color = DT.yellow;
           break;
-        default:
+        case MachineStatus.offline:
+          title = 'Status changed to No data';
+          icon = Icons.cloud_off_rounded;
+          color = DT.blue;
+          break;
+        case MachineStatus.stopped:
           continue;
       }
 

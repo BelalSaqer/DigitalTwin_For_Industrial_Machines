@@ -120,7 +120,6 @@ class AppState extends ChangeNotifier {
 
   // ── Timers + service refs ──────────────────────────────────────────────────
   Timer? _statusSweepTimer;
-  Timer? _presentationHeartbeatTimer;
   SharedPreferences? _prefs;
   FirebaseSyncService? _firebase;
   StreamSubscription<List<Machine>>? _machineSubscription;
@@ -143,30 +142,6 @@ class AppState extends ChangeNotifier {
 
     _initialize();
     _startStatusSweep();
-    _startPresentationHeartbeat();
-  }
-
-  // Keeps the first 4 machines in a "Running" state for presentation purposes
-  // by refreshing their last-seen timestamp every 20 seconds — well within the
-  // 30-second live-telemetry window used by MachineStatusResolver.
-  // Remove or disable this method once live MQTT data is streaming.
-  static const int _presentationRunningCount = 4;
-
-  void _startPresentationHeartbeat() {
-    void refresh() {
-      final now = DateTime.now();
-      final ids = _machines
-          .take(_presentationRunningCount)
-          .map((m) => m.id);
-      for (final id in ids) {
-        _lastSeenByMachine[id] = now;
-      }
-      _notify();
-    }
-
-    refresh();
-    _presentationHeartbeatTimer =
-        Timer.periodic(const Duration(seconds: 20), (_) => refresh());
   }
 
   /// Thin wrapper so extension methods in part files can trigger UI rebuilds
@@ -176,7 +151,6 @@ class AppState extends ChangeNotifier {
   @override
   void dispose() {
     _statusSweepTimer?.cancel();
-    _presentationHeartbeatTimer?.cancel();
     _machineSubscription?.cancel();
     _userSubscription?.cancel();
     super.dispose();

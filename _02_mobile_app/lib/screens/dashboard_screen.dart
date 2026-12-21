@@ -1229,7 +1229,7 @@ Color _statusColor(MachineStatus status) => switch (status) {
       MachineStatus.running => DTTokens.statusHealthy,
       MachineStatus.maintenance => DTTokens.statusWarning,
       MachineStatus.fault => DTTokens.statusCritical,
-      // Phase 3.6: legacy `stopped` enum value renders as Offline so
+      // Phase 3.6: legacy `stopped` enum value renders as No data so
       // the word "Stopped" never appears in the UI.
       MachineStatus.stopped => DTTokens.statusOffline,
       MachineStatus.offline => DTTokens.statusOffline,
@@ -1239,8 +1239,8 @@ String _statusLabel(MachineStatus status) => switch (status) {
       MachineStatus.running => 'RUNNING',
       MachineStatus.maintenance => 'UNDER MAINTENANCE',
       MachineStatus.fault => 'FAULT',
-      MachineStatus.stopped => 'OFFLINE',
-      MachineStatus.offline => 'OFFLINE',
+      MachineStatus.stopped => 'NO DATA',
+      MachineStatus.offline => 'NO DATA',
     };
 
 Color statusColor(MachineStatus status) => _statusColor(status);
@@ -1250,8 +1250,8 @@ String statusText(MachineStatus status, [bool arabic = false]) =>
       MachineStatus.running => 'Running',
       MachineStatus.maintenance => 'Under Maintenance',
       MachineStatus.fault => 'Fault',
-      MachineStatus.stopped => 'Offline',
-      MachineStatus.offline => 'Offline',
+      MachineStatus.stopped => 'No data',
+      MachineStatus.offline => 'No data',
     };
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -6,11 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support.dart';
+
 void main() {
   testWidgets('without Firebase the app shows login and refuses to sign in',
       (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
-    final app = AppState();
+    // Firebase has no platform here; its failure arrives in real time.
+    final app = (await tester.runAsync(() async {
+      final app = AppState();
+      await waitForStartup(app);
+      return app;
+    }))!;
     addTearDown(app.dispose);
 
     await tester.pumpWidget(
@@ -19,15 +26,6 @@ void main() {
         child: const DigitalTwinApp(),
       ),
     );
-    // Firebase has no platform here; its failure arrives in real time.
-    await tester.runAsync(() async {
-      for (var i = 0; app.isBootstrapping && i < 50; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-      }
-    });
-    await tester.pump();
-
-    expect(app.isBootstrapping, isFalse);
     expect(app.firebaseEnabled, isFalse);
     expect(find.text('Smart Factory Control'), findsOneWidget);
     expect(find.text('Enter Factory'), findsOneWidget);
