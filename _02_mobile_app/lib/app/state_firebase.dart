@@ -49,17 +49,25 @@ extension AppStateFirebase on AppState {
       },
     );
 
-    _userSubscription = service.watchUsers().listen(
+    // Only an admin may list everyone; others watch their own profile.
+    final watchAll = _isLoggedIn && _currentUser.role == AppRole.admin;
+    final users =
+        watchAll ? service.watchUsers() : service.watchUser(_currentUser.id);
+    _userSubscription = users.listen(
       (remoteUsers) {
         if (remoteUsers.isEmpty) return;
         _users = remoteUsers;
         final updatedUser =
-            _users.firstWhereOrNull((user) => user.email == _currentUser.email);
+            _users.firstWhereOrNull((user) => user.id == _currentUser.id);
         if (updatedUser != null) {
           _currentUser = updatedUser;
         }
         _persistCachedState();
         _notify();
+        // The role changed while signed in: switch what is watched.
+        if (_isLoggedIn && watchAll != (_currentUser.role == AppRole.admin)) {
+          _bindRemoteStreams();
+        }
       },
       onError: (_) {
         // Non-fatal: keep local cache on pre-auth or network error.

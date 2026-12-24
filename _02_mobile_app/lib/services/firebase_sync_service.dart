@@ -9,8 +9,8 @@ import '../models/machine_report.dart';
 ///
 /// Notes:
 ///  - Login is uid-based. After [signIn], we look up `users/{uid}`. If
-///    missing, we auto-create the profile using [resolveSeedRole] from
-///    the email allowlist.
+///    missing, we auto-create a viewer profile. Only an admin can give a
+///    higher role.
 ///  - Machine subcollections (`machines/{id}/history`, `.../reports`)
 ///    are watched per-machine on demand by [watchHistory] /
 ///    [watchReports]. The detail screen subscribes when the user is
@@ -98,15 +98,14 @@ class FirebaseSyncService {
       return user;
     }
 
-    // Auto-create profile using the email allowlist.
-    final role = resolveSeedRole(email);
+    // The rules let a new account create only a viewer profile.
     final created = AppUser(
       id: uid,
       name: displayName?.trim().isNotEmpty == true
           ? displayName!.trim()
           : email.split('@').first,
       email: email.trim().toLowerCase(),
-      role: role,
+      role: AppRole.viewer,
       assignedArea: '',
       isActive: true,
       createdAt: now,
@@ -130,6 +129,25 @@ class FirebaseSyncService {
           .map((doc) => AppUser.fromMap(doc.data(), fallbackId: doc.id))
           .toList(growable: false)
         ..sort((a, b) => a.name.compareTo(b.name));
+    });
+  }
+
+  /// One profile, for users who may not list everyone.
+  Stream<List<AppUser>> watchUser(String uid) {
+    return _firestore.collection('users').doc(uid).snapshots().map((doc) {
+      final data = doc.data();
+      return data == null
+          ? const <AppUser>[]
+          : [AppUser.fromMap(data, fallbackId: uid)];
+    });
+  }
+
+  /// Writes only the caller's own photo; the rules refuse other fields.
+  Future<void> updateOwnPhoto(String uid, String url, String? storagePath) {
+    return _firestore.collection('users').doc(uid).update({
+      'photoUrl': url,
+      'photoStoragePath': storagePath,
+      'updatedAt': FieldValue.serverTimestamp(),
     });
   }
 
@@ -190,6 +208,28 @@ class FirebaseSyncService {
         .collection('machines')
         .doc(machine.id)
         .set(data, SetOptions(merge: true));
+  }
+
+  /// Saves a quick action: the machine's status fields and its history entry,
+  /// both or neither. A transaction fails when offline instead of waiting, so
+  /// the caller can tell the user.
+  Future<void> saveMachineAction(Machine machine, Map<String, dynamic> event) {
+    final machineRef = _firestore.collection('machines').doc(machine.id);
+    final eventRef = machineRef.collection('history').doc();
+    final data = machine.toMap();
+    return _firestore.runTransaction((tx) async {
+      // The rules let an engineer change only these fields.
+      tx.update(machineRef, {
+        for (final key in ['status', 'activeAlert', 'timeline', 'lastUpdated'])
+          key: data[key],
+      });
+      tx.set(eventRef, {
+        ...event,
+        'id': eventRef.id,
+        'machineId': machine.id,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    }).timeout(const Duration(seconds: 15));
   }
 
   Future<void> deleteMachine(String machineId) {

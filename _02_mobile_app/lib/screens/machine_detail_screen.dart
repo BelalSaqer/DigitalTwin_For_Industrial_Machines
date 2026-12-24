@@ -38,6 +38,8 @@ class MachineDetailScreen extends StatefulWidget {
 }
 
 class _MachineDetailScreenState extends State<MachineDetailScreen> {
+  bool _sending = false;
+
   @override
   void initState() {
     super.initState();
@@ -326,15 +328,24 @@ class _MachineDetailScreenState extends State<MachineDetailScreen> {
               label: 'Report issue',
               color: DTTokens.statusCritical,
               icon: Icons.report_outlined,
-              onTap: () => context.read<AppState>().reportIssue(machine.id),
+              onTap: _sending
+                  ? null
+                  : () => _sendAction(
+                        'Report an issue on ${machine.name}?',
+                        () => app.reportIssue(machine.id),
+                      ),
             ),
             const SizedBox(height: DTTokens.space8),
             DtActionButton(
               label: 'Schedule maintenance',
               color: DTTokens.statusWarning,
               icon: Icons.build_outlined,
-              onTap: () =>
-                  context.read<AppState>().requestMaintenance(machine.id),
+              onTap: _sending
+                  ? null
+                  : () => _sendAction(
+                        'Schedule maintenance for ${machine.name}?',
+                        () => app.requestMaintenance(machine.id),
+                      ),
             ),
             // Phase 3.5: manual Start/Stop buttons were removed.
             // Machine status is now derived automatically from
@@ -367,6 +378,39 @@ class _MachineDetailScreenState extends State<MachineDetailScreen> {
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  /// Asks once, sends, and says whether it was saved.
+  Future<void> _sendAction(
+      String question, Future<bool> Function() action) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(question),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Send'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _sending = true);
+    final saved = await action();
+    if (mounted) setState(() => _sending = false);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(saved
+            ? 'Saved. The status shown still follows live data.'
+            : "Couldn't be saved. Try again."),
       ),
     );
   }

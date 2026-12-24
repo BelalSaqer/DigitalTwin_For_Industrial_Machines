@@ -216,9 +216,12 @@ extension AppStateMachines on AppState {
         alert: 'Stopped manually');
   }
 
-  void requestMaintenance(String machineId) {
-    if (_blockWrite(permissions.canActOnMachine, 'requestMaintenance')) return;
-    _updateStatus(
+  /// Returns whether the request was saved.
+  Future<bool> requestMaintenance(String machineId) async {
+    if (_blockWrite(permissions.canActOnMachine, 'requestMaintenance')) {
+      return false;
+    }
+    return _updateStatus(
         machineId,
         MachineStatus.maintenance,
         'Maintenance requested',
@@ -226,9 +229,10 @@ extension AppStateMachines on AppState {
         alert: 'Maintenance request sent');
   }
 
-  void reportIssue(String machineId) {
-    if (_blockWrite(permissions.canActOnMachine, 'reportIssue')) return;
-    _updateStatus(machineId, MachineStatus.fault, 'Issue reported',
+  /// Returns whether the issue was saved.
+  Future<bool> reportIssue(String machineId) async {
+    if (_blockWrite(permissions.canActOnMachine, 'reportIssue')) return false;
+    return _updateStatus(machineId, MachineStatus.fault, 'Issue reported',
         'Critical issue escalated to maintenance team.',
         alert: 'Critical issue reported');
   }
@@ -244,16 +248,17 @@ extension AppStateMachines on AppState {
 
   // ── Internal helpers ───────────────────────────────────────────────────────
 
-  void _updateStatus(
+  /// Saves first and changes the screen only if that worked.
+  Future<bool> _updateStatus(
     String machineId,
     MachineStatus status,
     String title,
     String detail, {
     String? alert,
     bool clearAlert = false,
-  }) {
+  }) async {
     final machine = _machines.firstWhereOrNull((item) => item.id == machineId);
-    if (machine == null) return;
+    if (machine == null) return false;
     final updated = machine.copyWith(
       status: status,
       activeAlert: alert,
@@ -268,30 +273,47 @@ extension AppStateMachines on AppState {
         ...machine.timeline,
       ].take(5).toList(growable: false),
     );
+    final kind = status == MachineStatus.fault
+        ? HistoryKind.fault
+        : status == MachineStatus.maintenance
+            ? HistoryKind.maintenance
+            : HistoryKind.status;
+    final severity = status == MachineStatus.fault
+        ? 'CRITICAL'
+        : status == MachineStatus.maintenance
+            ? 'WARNING'
+            : 'INFO';
+    if (_firebaseEnabled && _firebase != null) {
+      try {
+        // The history entry comes back through watchHistory().
+        await _firebase!.saveMachineAction(updated, {
+          'type': kind.name,
+          'title': title,
+          'description': detail,
+          'severity': severity,
+          'createdByUid': _currentUser.id,
+          'createdByName': _currentUser.name,
+          'source': _currentUser.role.name,
+        });
+      } catch (error) {
+        debugPrint('AppState: "$title" was not saved: $error');
+        return false;
+      }
+    } else {
+      _pushHistory(
+        title,
+        detail,
+        _statusIcon(status),
+        _statusColor(status),
+        machineId: machine.id,
+        kind: kind,
+        severity: severity,
+      );
+    }
     _machines = _machines
         .map((item) => item.id == updated.id ? updated : item)
         .toList(growable: false);
-    _pushHistory(
-      title,
-      detail,
-      _statusIcon(status),
-      _statusColor(status),
-      machineId: machine.id,
-      kind: status == MachineStatus.fault
-          ? HistoryKind.fault
-          : status == MachineStatus.maintenance
-              ? HistoryKind.maintenance
-              : HistoryKind.status,
-      severity: status == MachineStatus.fault
-          ? 'CRITICAL'
-          : status == MachineStatus.maintenance
-              ? 'WARNING'
-              : 'INFO',
-    );
     _persistCachedState();
-    if (_firebaseEnabled && _firebase != null) {
-      _firebase!.upsertMachine(updated).catchError((_) {});
-    }
     if (alert != null) {
       _alerts.insert(
         0,
@@ -306,6 +328,7 @@ extension AppStateMachines on AppState {
       );
     }
     _notify();
+    return true;
   }
 
   IconData _statusIcon(MachineStatus status) {

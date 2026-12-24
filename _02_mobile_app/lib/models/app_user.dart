@@ -17,34 +17,6 @@ enum AppRole {
   viewer,
 }
 
-/// Email allowlists used to seed a user's role on first login.
-///
-/// Only emails listed here get elevated roles automatically. Anything
-/// else defaults to viewer. Never default unknown users to admin.
-const Set<String> kAdminEmails = {
-  'belal19lol@gmail.com',
-  'admin2@example.com',
-};
-
-const Set<String> kEngineerEmails = {
-  'engineer@example.com',
-};
-
-const Set<String> kViewerEmails = {
-  'viewer@example.com',
-};
-
-/// Resolves the role to assign when a Firebase Auth user signs in for
-/// the first time and there is no `users/{uid}` document yet.
-AppRole resolveSeedRole(String email) {
-  final n = email.trim().toLowerCase();
-  if (kAdminEmails.contains(n)) return AppRole.admin;
-  if (kEngineerEmails.contains(n)) return AppRole.engineer;
-  if (kViewerEmails.contains(n)) return AppRole.viewer;
-  // Unknown emails default to viewer. Never admin.
-  return AppRole.viewer;
-}
-
 /// Maps a stored role name (which may be a legacy value) to the current
 /// 3-role taxonomy. Unknown values fall back to `viewer` (the safest,
 /// lowest-privilege role).
