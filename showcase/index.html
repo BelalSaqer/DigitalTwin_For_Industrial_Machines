@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digital Twin for Industrial Machines — Project Showcase</title>
-<meta name="description" content="A real-time factory monitoring app that pairs live sensor telemetry with an edge AI pipeline — predicting when a machine will fail before it does, and explaining exactly why.">
+<meta name="description" content="A real-time factory monitoring app that pairs live sensor telemetry with an AI pipeline — predicting when a machine will fail before it does, and explaining exactly why.">
 <script>
 /* Language and direction before first paint: ?lang= for this visit, then the saved choice, then the browser's. */
 (function () {
@@ -469,13 +469,13 @@
   <h1 data-i18n="h1">Digital Twin for Industrial Machines</h1>
   <p class="lede" data-i18n="lede">
     A real-time factory monitoring app that pairs live sensor telemetry with an
-    edge AI pipeline — predicting when a machine will fail before it does, and
+    AI pipeline — predicting when a machine will fail before it does, and
     explaining exactly why.
   </p>
 
   <div class="stat-row">
     <div class="stat"><b><bdi dir="ltr">91.7–97.2%</bdi></b><span data-i18n="stat1">AI model accuracy across 5 scenarios, synthetic data (graduation project report)</span></div>
-    <div class="stat"><b><bdi dir="ltr">96%</bdi></b><span data-i18n="stat2">on-device model size reduction</span></div>
+    <div class="stat"><b><bdi dir="ltr">96%</bdi></b><span data-i18n="stat2">model size reduction with TensorFlow Lite</span></div>
     <div class="stat"><b>5</b><span data-i18n="stat3">engineers on the team</span></div>
   </div>
 
@@ -503,8 +503,8 @@
       <div class="label" data-i18n="s1Label">Factory overview</div>
       <h2 data-i18n="s1Title">One screen, the whole factory's health</h2>
       <p data-i18n="s1Text">
-        The dashboard rolls ten machines up into a single OEE score, flags the
-        highest-risk equipment by name, and charts performance across the day —
+        The dashboard rolls ten machines up into a single efficiency score and
+        flags the highest-risk equipment by name —
         so a floor manager knows where to look before walking the floor.
       </p>
       <div class="tag-row">
@@ -543,7 +543,7 @@
       <div class="label" data-i18n="s3Label">Same screen, healthy state</div>
       <h2 data-i18n="s3Title">The model isn't always sounding an alarm</h2>
       <p data-i18n="s3Text">
-        The same machine view minutes earlier — remaining useful life at 125
+        The same machine view in a healthy state — remaining useful life at 125
         cycles, health at 100%. The risk chart still runs continuously; it just
         has nothing urgent to report yet.
       </p>
@@ -556,15 +556,15 @@
   <div class="section reverse">
     <div class="text-col">
       <div class="label" data-i18n="s4Label">Fleet management</div>
-      <h2 data-i18n="s4Title">Ten machines, four kinds of equipment</h2>
+      <h2 data-i18n="s4Title">Ten machines, many kinds of equipment</h2>
       <p data-i18n="s4Text">
         CNC lathes, robotic arms, and full assembly lines sit side by side,
-        each carrying its own live status — running, under maintenance, or
+        each carrying its own status — running, under maintenance, or
         faulted — so nothing gets lost in a single flat list.
       </p>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/04-machines-grid.jpeg" width="590" height="1280" loading="lazy" data-i18n-alt="alt4" alt="Grid of machines including a robotic arm and an assembly line, each with a live status badge"></div>
+      <div class="device"><img src="images/04-machines-grid.jpeg" width="590" height="1280" loading="lazy" data-i18n-alt="alt4" alt="Grid of machines including a robotic arm and an assembly line, each with a status badge"></div>
     </div>
   </div>
 
@@ -588,18 +588,17 @@
       <div class="label" data-i18n="s6Label">Admin</div>
       <h2 data-i18n="s6Title">The backend, made visible</h2>
       <p data-i18n="s6Text">
-        A system-status panel confirms Firebase Auth, Firestore, Storage, and
-        the MQTT telemetry stream are all actually connected — not assumed to
-        be working, checked.
+        A system-status panel lists Firebase Auth, Firestore, Storage, and
+        the MQTT telemetry stream, and shows whether Firebase is set up.
       </p>
       <div class="tag-row">
         <span class="tag">Firebase Auth</span>
-        <span class="tag">Cloud Storage</span>
+        <span class="tag">Cloudinary</span>
         <span class="tag" data-i18n="tagRole">Role-based access</span>
       </div>
     </div>
     <div class="frame-col">
-      <div class="device"><img src="images/06-system-status.jpeg" width="590" height="1280" loading="lazy" data-i18n-alt="alt6" alt="Admin system status panel confirming Firebase and MQTT connections"></div>
+      <div class="device"><img src="images/06-system-status.jpeg" width="590" height="1280" loading="lazy" data-i18n-alt="alt6" alt="Admin system status panel listing Firebase and MQTT"></div>
     </div>
   </div>
 
@@ -630,35 +629,35 @@
   /* English lives in the page itself; only Arabic is kept here. */
   var ar = {
     title: 'التوأم الرقمي للآلات الصناعية — عرض المشروع',
-    description: 'تطبيق لمراقبة المصنع لحظيًّا، يجمع بين قراءات المستشعرات الحية ومنظومة ذكاء اصطناعي تعمل على الجهاز الطرفي (Edge AI)، فيتنبأ بتعطل الآلة قبل حدوثه ويشرح السبب بدقة.',
+    description: 'تطبيق لمراقبة المصنع لحظيًّا، يجمع بين قراءات المستشعرات الحية ومنظومة ذكاء اصطناعي، فيتنبأ بتعطل الآلة قبل حدوثه ويشرح السبب بدقة.',
     langBtn: 'التبديل إلى الإنجليزية',
     kicker: 'عرض المشروع — لقطات شاشة، وليس نسخة تجريبية حية',
     h1: 'التوأم الرقمي للآلات الصناعية',
-    lede: 'تطبيق لمراقبة المصنع لحظيًّا، يجمع بين قراءات المستشعرات الحية ومنظومة ذكاء اصطناعي تعمل على الجهاز الطرفي (Edge AI)، فيتنبأ بتعطل الآلة قبل حدوثه ويشرح السبب بدقة.',
+    lede: 'تطبيق لمراقبة المصنع لحظيًّا، يجمع بين قراءات المستشعرات الحية ومنظومة ذكاء اصطناعي، فيتنبأ بتعطل الآلة قبل حدوثه ويشرح السبب بدقة.',
     stat1: 'دقة نموذج الذكاء الاصطناعي في 5 سيناريوهات، على بيانات اصطناعية (تقرير مشروع التخرج)',
-    stat2: 'تقليص حجم النموذج على الجهاز',
+    stat2: 'تقليص حجم النموذج باستخدام TensorFlow Lite',
     stat3: 'مهندسين في الفريق',
     code: 'الكود المصدري',
     preprint: 'ورقة بحثية أولية (DOI)',
     notice: 'تعرض هذه الصفحة لقطات من التطبيق أثناء تشغيله. يعتمد النظام على محاكاة محلية للمستشعرات ومنظومة ذكاء اصطناعي لا يمكن الوصول إليهما من رابط عام، لذا فهذه جولة مصوّرة وليست رابطًا يمكنك تجربته.',
     s1Label: 'نظرة عامة على المصنع',
     s1Title: 'شاشة واحدة لحالة المصنع كله',
-    s1Text: 'تجمع لوحة المتابعة عشر آلات في مؤشر OEE واحد، وتذكر أكثر المعدات عرضة للخطر بالاسم، وترسم الأداء على مدار اليوم، فيعرف مدير المصنع أين ينظر قبل أن ينزل إلى أرض المصنع.',
+    s1Text: 'تجمع لوحة المتابعة عشر آلات في مؤشر كفاءة واحد، وتذكر أكثر المعدات عرضة للخطر بالاسم، فيعرف مدير المصنع أين ينظر قبل أن ينزل إلى أرض المصنع.',
     s2Label: 'الصيانة التنبؤية',
     s2Title: 'لا يكتفي بـ«ستتعطل»، بل يحدد المستشعر والسبب',
     s2Text: 'انخفض العمر التشغيلي المتبقي لآلة CNC هذه إلى 9 دورات. الرسم البياني أسفله ليس للزينة، بل هو ناتج SHAP الذي يرتّب المستشعرات التي تقود هذا التنبؤ (<bdi dir="ltr">Ps30, Nc, NRc, Nf</bdi>)، وتصل بياناته مباشرة عبر MQTT.',
     s3Label: 'الشاشة نفسها في الحالة السليمة',
     s3Title: 'النموذج لا يطلق الإنذار دائمًا',
-    s3Text: 'شاشة الآلة نفسها قبل ذلك بدقائق: العمر التشغيلي المتبقي 125 دورة، ومؤشر الصحة <bdi dir="ltr">100%</bdi>. يظل رسم المخاطر يعمل باستمرار، لكن ليس لديه ما يستدعي التنبيه بعد.',
+    s3Text: 'شاشة الآلة نفسها في حالة سليمة: العمر التشغيلي المتبقي 125 دورة، ومؤشر الصحة <bdi dir="ltr">100%</bdi>. يظل رسم المخاطر يعمل باستمرار، لكن ليس لديه ما يستدعي التنبيه بعد.',
     s4Label: 'إدارة الآلات',
-    s4Title: 'عشر آلات وأربعة أنواع من المعدات',
-    s4Text: 'مخارط CNC وأذرع روبوتية وخطوط تجميع كاملة جنبًا إلى جنب، لكل منها حالتها الحية: تعمل، أو تحت الصيانة، أو بها عطل، فلا يضيع شيء في قائمة واحدة طويلة.',
+    s4Title: 'عشر آلات وأنواع متعددة من المعدات',
+    s4Text: 'مخارط CNC وأذرع روبوتية وخطوط تجميع كاملة جنبًا إلى جنب، لكل منها حالتها: تعمل، أو تحت الصيانة، أو بها عطل، فلا يضيع شيء في قائمة واحدة طويلة.',
     s5Label: 'التنبيهات',
     s5Title: 'كل حدث حرج مرتبط بآلته',
     s5Text: '16 تنبيهًا نشطًا، منها 14 حرجًا. يقود كل تنبيه مباشرة إلى الآلة التي أطلقته، فلا يضطر المشغّل أبدًا إلى تخمين الخط الذي يخصه التنبيه.',
     s6Label: 'الإدارة',
     s6Title: 'الواجهة الخلفية أمام عينيك',
-    s6Text: 'تؤكد لوحة حالة النظام أن Firebase Auth وFirestore وStorage وتدفق بيانات MQTT متصلة فعلًا؛ ليس افتراضًا، بل بعد التحقق.',
+    s6Text: 'تعرض لوحة حالة النظام Firebase Auth وFirestore وStorage وتدفق بيانات MQTT، وتبيّن هل تم إعداد Firebase.',
     tagDash: 'لوحة متابعة لحظية',
     tagLstm: 'نموذج LSTM',
     tagShap: 'تفسير SHAP',
@@ -675,9 +674,9 @@
     alt1: 'لوحة النظرة العامة على المصنع وفيها مؤشر OEE وأكثر الآلات عرضة للخطر ورسم بياني للأداء',
     alt2: 'شاشة تفاصيل آلة CNC وفيها عمر تشغيلي متبقٍّ حرج ورسم SHAP للمستشعرات المسببة',
     alt3: 'شاشة آلة CNC نفسها في حالتها السليمة، مع رسم SHAP منخفض المخاطر',
-    alt4: 'شبكة من الآلات، منها ذراع روبوتية وخط تجميع، ولكل منها شارة بحالتها الحية',
+    alt4: 'شبكة من الآلات، منها ذراع روبوتية وخط تجميع، ولكل منها شارة بحالتها',
     alt5: 'شاشة التنبيهات وفيها تحذيرات حرجة من العمر التشغيلي المتبقي وبلاغات أعطال',
-    alt6: 'لوحة حالة النظام للمسؤول، تؤكد اتصال Firebase وMQTT'
+    alt6: 'لوحة حالة النظام للمسؤول، وفيها Firebase وMQTT'
   };
 
   var button = document.getElementById('lang-btn');
