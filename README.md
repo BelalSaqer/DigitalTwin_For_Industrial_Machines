@@ -57,7 +57,7 @@ This project proposes and implements a **Predictive Digital Twin** — a real-ti
 | Visualize machine health in real time | Flutter web/mobile dashboard with live MQTT telemetry |
 | Simulate a physical machine environment | Webots 3D simulation streaming real C-MAPSS sensor cycles |
 | Support multi-role industrial operations | Role-based access (Admin, Engineer, Viewer) with Firebase Auth |
-| Operate in both cloud and air-gapped environments | HiveMQ Cloud (TLS) or local Mosquitto broker, switchable at runtime |
+| Operate in both cloud and air-gapped environments | HiveMQ Cloud (TLS) or local Mosquitto broker, chosen at build time |
 
 ### Dataset
 
@@ -188,11 +188,11 @@ The broker is a pure message router. It decouples all system components — the 
 
 On each incoming `engine_telemetry` message:
 
-1. `MqttService` delivers the raw JSON string to `AppState.ingestTelemetry()`.
-2. The payload is deserialized into `EngineTelemetryPayload` and cached in `_latestPayloadByMachine`.
+1. `MqttService` parses the raw JSON and delivers an `EngineTelemetryPayload` to `AppState.ingestTelemetry()`.
+2. The payload is cached in `_latestPayloadByMachine`.
 3. The current timestamp is recorded in `_lastSeenByMachine`, which drives the `MachineStatusResolver`.
 4. `notifyListeners()` triggers a full reactive rebuild of all `context.watch<AppState>()` consumers.
-5. The machine's status badge, health KPI, SHAP chart, sensor tiles, and live-dot freshness indicator all update simultaneously without any manual refresh logic.
+5. On the machine page, the status badge, health KPI, SHAP chart, sensor tiles, and live-dot freshness indicator all update simultaneously without any manual refresh logic.
 
 ---
 
@@ -372,7 +372,7 @@ POST /predict
 }
 ```
 
-This path is used for image-upload workflows and on-demand analysis when a full MQTT stream is not available.
+This path is for on-demand analysis when a full MQTT stream is not available. The app does not use it.
 
 ---
 
@@ -385,40 +385,41 @@ The entire application state is a **single `AppState` ChangeNotifier** (`lib/app
 | Part File | Responsibility |
 |---|---|
 | `state_firebase.dart` | Firebase/Firestore initialization, real-time subscriptions |
-| `state_auth.dart` | Login, logout, role resolution, session persistence |
+| `state_auth.dart` | Login, logout, permission checks |
 | `state_telemetry.dart` | MQTT payload ingestion, per-machine telemetry cache, SHAP handling |
-| `state_machines.dart` | Fleet-level metrics (running/fault/maintenance counts, OEE) |
+| `state_machines.dart` | Fleet-level metrics (running/fault/maintenance counts, average efficiency) |
 | `state_users.dart` | User management, role assignment |
 | `state_reports.dart` | Maintenance report CRUD |
-| `state_ui.dart` | Navigation tab state, theme mode, dashboard time range |
+| `state_ui.dart` | Navigation tab state, theme mode |
 
 ### 4.2 Machine Status Resolution
 
-Machine status is **never set manually**. `MachineStatusResolver` derives it from two observable facts:
+On the Machines tab and the machine page, status is **never set manually**. `MachineStatusResolver` derives it from telemetry and reports:
 
 ```
-live telemetry (timestamp within 30 seconds)          -->  running
-no live telemetry  AND  machine has an open report     -->  maintenance
-no live telemetry  AND  no report                      -->  fault
+live telemetry (within 30 seconds) reporting a fault   -->  fault
+any other live telemetry                               -->  running
+no live telemetry  AND  machine has a report           -->  maintenance
+no live telemetry  AND  no report                      -->  no data
 ```
 
-A **15-second sweep timer** re-evaluates all machine statuses periodically. This means a machine transitions automatically from `running` to `fault` even without any new MQTT messages — a critical safety property for real industrial deployments.
+A **15-second sweep timer** re-evaluates all machine statuses periodically. This means a machine transitions automatically from `running` to `no data` even without any new MQTT messages — a critical safety property for real industrial deployments.
 
-All consumers of status (machine card badges, filter chips, count pills) call `resolvedStatusFor(machineId)` so there is exactly one source of truth and no stale display values.
+The Machines tab, the machine page and the count pills call `resolvedStatusFor(machineId)`. The machine cards and Top Risks on the dashboard still show stored values.
 
 ### 4.3 Role-Based Access Control
 
 | Role | Capabilities |
 |---|---|
-| **Admin** | Manage users, machines, global thresholds; full read access |
+| **Admin** | Manage users and machines; full read access |
 | **Engineer** | Write reports, act on machines, read all telemetry and alerts |
 | **Viewer** | Read-only access to all screens; no write actions |
 
-All write methods in `AppState` call an internal `_blockWrite()` guard regardless of UI-level visibility, providing defense-in-depth.
+The write methods for machines, users and reports in `AppState` call an internal `_blockWrite()` guard regardless of UI-level visibility, providing defense-in-depth.
 
-### 4.4 Firebase Integration (Optional)
+### 4.4 Firebase Integration
 
-Firebase is treated as **optional resilient infrastructure**. The app boots from local seed data and a `SharedPreferences` cache. Firebase connection is attempted asynchronously. If unavailable, the app continues in offline mode with no user-visible error.
+The app boots from local seed data and a `SharedPreferences` cache. Firebase connection is attempted asynchronously. If unavailable, the app still opens, but nobody can sign in.
 
 **Firestore Collections:**
 
@@ -426,16 +427,16 @@ Firebase is treated as **optional resilient infrastructure**. The app boots from
 |---|---|
 | `machines/{id}` | Machine documents |
 | `machines/{id}/reports/` | Per-machine maintenance reports |
-| `machines/{id}/history/` | Status change history |
+| `machines/{id}/history/` | Filed reports, issues and maintenance requests |
 | `users/{uid}` | User profiles (role, isActive, email) |
-| `factory_settings` | Global thresholds (temperature, vibration, power) |
+| `config/app` | Global thresholds (temperature, vibration, power) |
 
 ### 4.5 Dashboard Screens
 
 | Screen | Key Features |
 |---|---|
-| **Dashboard** | Fleet KPIs, at-risk machine table, health trends, sensor feed |
-| **Machines** | Responsive grid, live status badges, freshness live-dot, 4-way status filter, text search |
+| **Dashboard** | Fleet KPIs, at-risk machine table |
+| **Machines** | Responsive grid, live status badges, freshness live-dot, status filter, text search |
 | **Machine Detail** | Health / Cycle / Predictive Maintenance KPIs, Key Risk Factors chart (SHAP Top 4), Live Telemetry 4-tile grid, All Sensors sheet (14 sensors, reactive), History timeline, Reports, Admin actions |
 | **Alerts** | Emergency alert feed with severity color coding and deduplication |
 | **History** | Fleet-wide status transition timeline |
@@ -498,7 +499,7 @@ Firebase is treated as **optional resilient infrastructure**. The app boots from
 |---|---|---|
 | provider | ^6.1.2 | ChangeNotifier + Provider state management |
 | mqtt\_client | ^10.0.0 | MQTT WebSocket and TCP client |
-| fl\_chart | ^0.66.2 | Bar charts (SHAP), line charts (health trends) |
+| fl\_chart | ^0.66.2 | Bar charts (SHAP), line chart (dashboard) |
 | firebase\_core | ^3.15.2 | Firebase SDK initialization |
 | firebase\_auth | ^5.6.2 | Email/password authentication |
 | cloud\_firestore | ^5.6.11 | Real-time Firestore database |
@@ -712,8 +713,7 @@ Interactive API documentation: `http://localhost:8000/docs`
 | `FEATURES_COUNT` | 16 | publisher, backend | Sensor channels after feature selection |
 | `kLiveTelemetryWindow` | 30 seconds | MachineStatusResolver | Telemetry within this window = machine is running |
 | `_kCriticalRulCycles` | 30.0 | AppState | RUL below this triggers emergency alert |
-| `_presentationRunningCount` | 4 | AppState | Machines held "running" by heartbeat for demo |
-| Health thresholds | >70 running, 30-70 warning, <30 fault | publisher, backend, AppState | Identical across all three components |
+| Health thresholds | >70 running, 30-70 warning, <30 fault | publisher, backend, app screens | Identical across all three components |
 | `SKIP_CYCLES` | 29 | motor\_twin.py | Skip first 29 rows; publish from cycle 30 |
 | `TARGET_ROTOR_RPM` | 1000 | motor\_twin.py | Webots 3D rotor speed |
 | `SELECTED_UNIT` | 34 | motor\_twin.py | Engine unit from test dataset |
