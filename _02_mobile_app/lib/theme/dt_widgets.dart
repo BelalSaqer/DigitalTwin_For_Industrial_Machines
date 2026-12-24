@@ -601,7 +601,9 @@ class DtActionButton extends StatelessWidget {
   final String label;
   final IconData icon;
   final Color color;
-  final VoidCallback onTap;
+
+  /// Null while the action can't be used.
+  final VoidCallback? onTap;
 
   const DtActionButton({
     super.key,

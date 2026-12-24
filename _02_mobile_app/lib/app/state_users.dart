@@ -108,7 +108,9 @@ extension AppStateUsers on AppState {
       if (photoUrl == null) {
         _firebase!.clearUserPhotoFields(_currentUser.id).catchError((_) {});
       } else {
-        _firebase!.upsertUser(updated).catchError((_) {});
+        _firebase!
+            .updateOwnPhoto(updated.id, photoUrl, photoStoragePath)
+            .catchError((_) {});
       }
     }
     if (oldStoragePath != null &&

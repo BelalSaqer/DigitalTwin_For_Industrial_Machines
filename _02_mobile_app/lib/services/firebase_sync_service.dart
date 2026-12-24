@@ -132,6 +132,25 @@ class FirebaseSyncService {
     });
   }
 
+  /// One profile, for users who may not list everyone.
+  Stream<List<AppUser>> watchUser(String uid) {
+    return _firestore.collection('users').doc(uid).snapshots().map((doc) {
+      final data = doc.data();
+      return data == null
+          ? const <AppUser>[]
+          : [AppUser.fromMap(data, fallbackId: uid)];
+    });
+  }
+
+  /// Writes only the caller's own photo; the rules refuse other fields.
+  Future<void> updateOwnPhoto(String uid, String url, String? storagePath) {
+    return _firestore.collection('users').doc(uid).update({
+      'photoUrl': url,
+      'photoStoragePath': storagePath,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
   Future<void> upsertUser(AppUser user) {
     final asMap = user.toMap()..['updatedAt'] = FieldValue.serverTimestamp();
     // Never overwrite null photo fields — they may not be loaded locally yet.
@@ -189,6 +208,28 @@ class FirebaseSyncService {
         .collection('machines')
         .doc(machine.id)
         .set(data, SetOptions(merge: true));
+  }
+
+  /// Saves a quick action: the machine's status fields and its history entry,
+  /// both or neither. A transaction fails when offline instead of waiting, so
+  /// the caller can tell the user.
+  Future<void> saveMachineAction(Machine machine, Map<String, dynamic> event) {
+    final machineRef = _firestore.collection('machines').doc(machine.id);
+    final eventRef = machineRef.collection('history').doc();
+    final data = machine.toMap();
+    return _firestore.runTransaction((tx) async {
+      // The rules let an engineer change only these fields.
+      tx.update(machineRef, {
+        for (final key in ['status', 'activeAlert', 'timeline', 'lastUpdated'])
+          key: data[key],
+      });
+      tx.set(eventRef, {
+        ...event,
+        'id': eventRef.id,
+        'machineId': machine.id,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    }).timeout(const Duration(seconds: 15));
   }
 
   Future<void> deleteMachine(String machineId) {
