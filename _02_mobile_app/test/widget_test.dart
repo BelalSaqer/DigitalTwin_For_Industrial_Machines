@@ -1,6 +1,5 @@
 import 'package:DigitalTwin/app/app.dart';
 import 'package:DigitalTwin/app/state.dart';
-import 'package:DigitalTwin/models/app_user.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -30,8 +29,8 @@ void main() {
     expect(find.text('Smart Factory Control'), findsOneWidget);
     expect(find.text('Enter Factory'), findsOneWidget);
 
-    // No password can be checked, so even a listed admin stays signed out.
-    await tester.enterText(find.byType(TextField).first, kAdminEmails.first);
+    // No password can be checked, so everyone stays signed out.
+    await tester.enterText(find.byType(TextField).first, 'admin@example.com');
     await tester.ensureVisible(find.text('Enter Factory'));
     await tester.tap(find.text('Enter Factory'));
     await tester.pump();

@@ -9,8 +9,8 @@ import '../models/machine_report.dart';
 ///
 /// Notes:
 ///  - Login is uid-based. After [signIn], we look up `users/{uid}`. If
-///    missing, we auto-create the profile using [resolveSeedRole] from
-///    the email allowlist.
+///    missing, we auto-create a viewer profile. Only an admin can give a
+///    higher role.
 ///  - Machine subcollections (`machines/{id}/history`, `.../reports`)
 ///    are watched per-machine on demand by [watchHistory] /
 ///    [watchReports]. The detail screen subscribes when the user is
@@ -98,15 +98,14 @@ class FirebaseSyncService {
       return user;
     }
 
-    // Auto-create profile using the email allowlist.
-    final role = resolveSeedRole(email);
+    // The rules let a new account create only a viewer profile.
     final created = AppUser(
       id: uid,
       name: displayName?.trim().isNotEmpty == true
           ? displayName!.trim()
           : email.split('@').first,
       email: email.trim().toLowerCase(),
-      role: role,
+      role: AppRole.viewer,
       assignedArea: '',
       isActive: true,
       createdAt: now,

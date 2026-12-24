@@ -87,8 +87,15 @@ extension AppStateAuth on AppState {
         default:
           return error.message ?? 'Authentication failed.';
       }
+    } on FirebaseException catch (error) {
+      // Signed in, but the profile couldn't be loaded: don't stay half signed in.
+      await service.signOut().catchError((_) {});
+      return error.code == 'permission-denied'
+          ? 'Your account has no access yet. Contact your administrator.'
+          : "Couldn't load your profile. Check your connection and try again.";
     } catch (error) {
-      return 'Login failed: $error';
+      await service.signOut().catchError((_) {});
+      return 'Login failed. Please try again.';
     } finally {
       _authBusy = false;
       _notify();

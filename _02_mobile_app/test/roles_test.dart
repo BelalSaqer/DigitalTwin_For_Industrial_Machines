@@ -2,8 +2,9 @@ import 'package:DigitalTwin/models/app_user.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('an unknown email gets the viewer role', () {
-    expect(resolveSeedRole('someone@example.com'), AppRole.viewer);
+  test('an unknown or missing role counts as viewer', () {
+    expect(roleFromStoredName('owner'), AppRole.viewer);
+    expect(roleFromStoredName(null), AppRole.viewer);
   });
 
   test('only an admin can manage machines and users', () {
